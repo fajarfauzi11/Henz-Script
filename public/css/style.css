@@ -451,6 +451,7 @@ html[data-theme="dark"] .hz-sg-item.is-active{background:var(--hz-surface-2)}
 .hz-sp-sub{font-size:15px;color:#888;line-height:1.7;margin:0 auto;max-width:480px;font-family:'Manrope',sans-serif;display:block}
 .hz-sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:960px;margin:0 auto}
 @media(max-width:700px){.hz-sp-grid{grid-template-columns:1fr;gap:12px}}
+@media(min-width:701px){.hz-sp-grid>.hz-sp-card:last-child:nth-child(3n+1){grid-column:2}}
 @media(min-width:901px){.hz-sp-grid{max-width:1100px;gap:28px}}
 body.page-social .henz-page{padding-top:72px;padding-bottom:0;padding-left:1rem;padding-right:1rem}
 @media(max-width:768px){body.page-social .henz-page{padding-top:55px}}
@@ -601,6 +602,14 @@ body.page-search .henz-page{padding-top:87px}
 .hz-sp-card.dc:hover .hz-sp-btn{background:#5865F2}
 .hz-sp-card.tg:hover .hz-sp-btn{background:#2AABEE}
 .hz-sp-card.wa:hover .hz-sp-btn{background:#25D366}
+.hz-sp-card.yt{border-color:#ffd0d0}
+.hz-sp-card.yt:hover{border-color:#ff0000}
+.hz-sp-card.yt .hz-sp-deco{fill:#ff0000}
+.hz-sp-card.yt .hz-sp-icon{background:#ffecec}
+.hz-sp-card.yt .hz-sp-icon svg{fill:#ff0000}
+.hz-sp-card.yt .hz-sp-badge{background:#ffecec;color:#cc0000}
+.hz-sp-card.yt .hz-sp-divider{background:#ff0000}
+.hz-sp-card.yt:hover .hz-sp-btn{background:#ff0000}
 
 /* Credits page */
 .hz-cr-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:960px;margin:0 auto}
@@ -811,6 +820,7 @@ body.page-hero .henz-page{padding-top:35px;padding-bottom:0}
 .hz-footer-social-btn.hz-dc:hover{background:#5865f2;color:#fff}
 .hz-footer-social-btn.hz-wa:hover{background:#25d366;color:#fff}
 .hz-footer-social-btn.hz-tg:hover{background:#2aabee;color:#fff}
+.hz-footer-social-btn.hz-yt:hover{background:#ff0000;color:#fff}
 .hz-footer-social-btn svg{width:20px;height:20px}
 .hz-footer-col-title{font-size:15px;font-weight:800;color:#111;margin-bottom:18px;letter-spacing:-.2px;font-family:'Manrope',sans-serif}
 .hz-footer-guides{display:flex;flex-direction:column;gap:4px}
@@ -1276,6 +1286,11 @@ html[data-theme="dark"] .hz-rq-arrow{opacity:.34}
 html[data-theme="dark"] .hz-sp-card.dc .hz-sp-deco,html[data-theme="dark"] .hz-rq-card.dc .hz-rq-deco{fill:#8c97ff}
 html[data-theme="dark"] .hz-sp-card.tg .hz-sp-deco,html[data-theme="dark"] .hz-rq-card.tg .hz-rq-deco{fill:#4fc3f7}
 html[data-theme="dark"] .hz-sp-card.wa .hz-sp-deco,html[data-theme="dark"] .hz-rq-card.wa .hz-rq-deco{fill:#4cd98b}
+html[data-theme="dark"] .hz-sp-card.yt{border-color:rgba(255,0,0,.34)}
+html[data-theme="dark"] .hz-sp-card.yt:hover{border-color:#ff0000}
+html[data-theme="dark"] .hz-sp-card.yt .hz-sp-icon,html[data-theme="dark"] .hz-sp-card.yt .hz-sp-badge{background:rgba(255,0,0,.16)}
+html[data-theme="dark"] .hz-sp-card.yt .hz-sp-badge{color:#ff6b6b}
+html[data-theme="dark"] .hz-sp-card.yt .hz-sp-deco{fill:#ff5a5a}
 /* ---- Heading pencarian (selector ber-ID) + fallback avatar saat gambar gagal dimuat (background disetel JS) ---- */
 html[data-theme="dark"] #hz-search-heading h1{color:var(--hz-text)}
 html[data-theme="dark"] #hz-search-heading h1 em{color:var(--hz-red-text)}
