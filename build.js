@@ -221,17 +221,22 @@ function injectFloatingMenu(html) {
    saat tombol "Download File" ditekan (jika skrip gagal/diblokir, href tetap sfile asli sehingga unduhan tetap jalan).
    Skrip hanya disisipkan di halaman yang punya anchor sumber itu. Saklar cepat: env HZ_M2L=0 di Vercel (lalu Redeploy). */
 const M2L_ON = process.env.HZ_M2L !== '0';
-const M2L_TAG = '<script async src="https://api.move2link.com/js/full-page-script.js" data-token="0aaf215df95e44206ab05daa2744f973a94ceefc4a94" data-mode="include" data-domains="sfile.co"></script>';
+const M2L_TAG = '<script async src="https://api.move2link.com/js/full-page-script.js" data-token="0aaf215df95e44206ab05daa2744f973a94ceefc4a94" data-mode="include" data-domains="sfile.co" onload="window.__m2lLoaded=1" onerror="window.__m2lErr=1"></script>';
+const M2L_HEAD = '<link rel="preconnect" href="https://api.move2link.com"><link rel="preconnect" href="https://api.move2link.com" crossorigin><link rel="preload" as="script" href="https://api.move2link.com/js/full-page-script.js">';
 function hzM2lSrc(link) {
   return '<a class="hz-m2l-src" href="' + escHtml(link) + '" hidden tabindex="-1" aria-hidden="true" rel="nofollow noopener"></a>';
 }
 function injectMove2Link(html) {
   if (!M2L_ON) return html;
   if (html.indexOf('hz-m2l-src') === -1) return html;
-  if (html.indexOf('move2link.com/js/full-page-script.js') !== -1) return html;
+  if (html.indexOf('<script async src="https://api.move2link.com/js/full-page-script.js"') !== -1) return html;
   const idx = html.lastIndexOf('</body>');
   if (idx === -1) return html;
-  return html.slice(0, idx) + M2L_TAG + '\n' + html.slice(idx);
+  let out = html.slice(0, idx) + M2L_TAG + '\n' + html.slice(idx);
+  /* Percepat unduhan skrip: sambungan ke api.move2link.com dibuka lebih awal (versi biasa untuk <script>, versi crossorigin untuk fetch API-nya) + preload skrip. Eksekusi skrip tetap di akhir body. */
+  const hd = out.indexOf('</head>');
+  if (hd !== -1) out = out.slice(0, hd) + M2L_HEAD + '\n' + out.slice(hd);
+  return out;
 }
 
 /* Cloudflare Web Analytics (gratis, tanpa cookie/localStorage): snippet beacon disisipkan tepat sebelum </body> di SEMUA halaman

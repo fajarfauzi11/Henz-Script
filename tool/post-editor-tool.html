@@ -5329,16 +5329,43 @@ function hzDlGateBtnClick(){
     if(n <= 0){
       clearInterval(hzDlGateTimer);
       hzDlGateTimer = null;
-      btn.disabled = false;
-      btn.classList.add('hz-dlgate-btn-ready');
-      btn.innerHTML = 'Download File';
-      btn.onclick = hzDlGateFinalOpen;
-      hzDlGateSetCaption('ready');
+      hzDlGateAfterCountdown(btn);
       return;
     }
     var c = btn.querySelector('.hz-dlgate-count');
     if(c) c.textContent = n;
   }, 1000);
+}
+function hzDlGateReady(btn){
+  btn.disabled = false;
+  btn.classList.add('hz-dlgate-btn-ready');
+  btn.innerHTML = 'Download File';
+  btn.onclick = hzDlGateFinalOpen;
+  hzDlGateSetCaption('ready');
+}
+/* Apakah skrip Move2Link masih akan mengganti link tombol ini? Tidak menunggu bila: tidak ada anchor sumber / skrip tidak dipasang / skrip gagal dimuat (adblock) / href sudah jadi shortlink / batas waktu habis. */
+function hzDlGateM2lPending(waited){
+  try {
+    if(!hzDlGateSrc || !hzDlGateUrl) return false;
+    if(window.__m2lErr) return false;
+    if(!document.querySelector('script[src*="move2link.com/js/full-page-script.js"]')) return false;
+    if(hzDlGateSrc.href !== new URL(hzDlGateUrl, location.href).href) return false;
+    return waited < (window.__m2lLoaded ? 2500 : 6000);
+  } catch(e){ return false; }
+}
+/* Setelah hitung mundur: bila link belum diganti jadi shortlink, tunggu sebentar (maks 6 dtk bila skrip belum selesai dimuat, 2,5 dtk bila sudah dimuat), lalu aktifkan tombol apa pun hasilnya (cadangan: link asli). */
+function hzDlGateAfterCountdown(btn){
+  if(!hzDlGateM2lPending(0)){ hzDlGateReady(btn); return; }
+  btn.innerHTML = 'Menyiapkan link...';
+  var waited = 0;
+  hzDlGateTimer = setInterval(function(){
+    waited += 200;
+    if(!hzDlGateM2lPending(waited)){
+      clearInterval(hzDlGateTimer);
+      hzDlGateTimer = null;
+      hzDlGateReady(btn);
+    }
+  }, 200);
 }
 function hzDlGateFinalOpen(){
   var u = hzDlGateUrl;
