@@ -6,9 +6,13 @@
     "thumb": "https://i.ibb.co/N2NcCYB3/thamuz-kung-fu-panda.webp",
     "cat": "Kung Fu Panda",
     "hero": "Thamuz",
-    "date": "24 Nov 2026",
+    "date": "30 Nov 2026",
     "author": "Henz",
-    "keywords": "Thamuz Kungfu Panda, Thamuz General Kai, Thamuz Kai"
+    "keywords": "Thamuz Kungfu Panda, Thamuz General Kai, Thamuz Kai",
+    "upd": {
+      "t": 1795998013990,
+      "n": "Fix Hero Model Replace Basic"
+    }
   },
   {
     "id": 173,
