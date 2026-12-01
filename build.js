@@ -344,7 +344,7 @@ function processHtml(content) {
   const withPartials = content.replace(INCLUDE_RE, (match, partialName) => {
     return readPartial(partialName);
   });
-  return injectCacheBust(injectMove2Link(injectCfAnalytics(injectFloatingMenu(injectThemeInit(injectE2eInit(injectPwaHead(withPartials)))))));
+  return injectCacheBust(injectPremiumPopup(injectMove2Link(injectCfAnalytics(injectFloatingMenu(injectThemeInit(injectE2eInit(injectPwaHead(withPartials))))))));
 }
 
 function copyRecursive(srcDir, outDir) {
@@ -911,13 +911,64 @@ var HZ_FIXSFX_SCRIPT = ''
 function hzWithFixSfxScript(html) {
   return html.indexOf('data-hz-fixsfx') !== -1 ? html + HZ_FIXSFX_SCRIPT : html;
 }
-function buildDlRow(name, url, link, isLast, fixSfx) {
+/* ===== Download Premium (per baris): tombol emas -> popup pembayaran, TANPA gerbang iklan/shortlink =====
+   Baris premium di JSON: { name, url, premium: true, priceIdr: <angka>, priceEur: <angka> } — TIDAK punya link. Link file premium dikirim
+   admin manual setelah pembayaran, jadi tidak boleh tersimpan di repo/HTML/JSON publik. Pengaman berlapis: (1) tool tidak menulis link untuk
+   baris premium, (2) tombol premium tidak memuat data-url/anchor Move2Link, (3) hzSanitizePremiumJson membuang link baris premium dari
+   dist/data/posts/*.json (JSON itu publik), (4) verifyDist memeriksa semuanya dan menghentikan build bila ada yang lolos.
+   Popup: public/partials/premium-popup.html (disuntik hanya ke post yang punya tombol premium). */
+const PREM_ERRORS = [];
+let HZ_CUR_SLUG = '';
+const PREM_CROWN = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#3B2A00"/><path d="M12 9.5v6M9.4 13.2L12 15.8l2.6-2.6" stroke="#F2C037" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="3" cy="7.6" r="1.5" fill="#3B2A00"/><circle cx="12" cy="4.6" r="1.5" fill="#3B2A00"/><circle cx="21" cy="7.6" r="1.5" fill="#3B2A00"/></svg>';
+function hzPremBtn(name, prem) {
+  const idr = Number(prem && prem.idr);
+  const eur = Number(prem && prem.eur);
+  if (!(Number.isFinite(idr) && idr > 0 && Number.isFinite(eur) && eur > 0)) {
+    PREM_ERRORS.push((HZ_CUR_SLUG || '?') + ': baris premium "' + name + '" tanpa harga IDR/EUR yang valid (priceIdr=' + (prem && prem.idr) + ', priceEur=' + (prem && prem.eur) + ')');
+  }
+  return '<a href="#" class="hz-dl-prem" onclick="hzPremOpen(this);return false;" data-name="' + escHtml(name) + '" data-idr="' + (Number.isFinite(idr) ? idr : 0) + '" data-eur="' + (Number.isFinite(eur) ? eur : 0) + '" aria-haspopup="dialog">' + PREM_CROWN + 'Premium</a>';
+}
+let PREM_POPUP_CACHE = null;
+function injectPremiumPopup(html) {
+  if (html.indexOf('class="hz-dl-prem"') === -1) return html;
+  if (html.indexOf('id="hz-pm-overlay"') !== -1) return html;
+  if (PREM_POPUP_CACHE === null) {
+    const pp = path.join(SRC_DIR, 'partials', 'premium-popup.html');
+    if (!fs.existsSync(pp)) throw new Error('public/partials/premium-popup.html tidak ada, padahal ada baris premium');
+    PREM_POPUP_CACHE = fs.readFileSync(pp, 'utf8');
+  }
+  const idx = html.lastIndexOf('</body>');
+  if (idx === -1) return html;
+  return html.slice(0, idx) + PREM_POPUP_CACHE + '\n' + html.slice(idx);
+}
+/* JSON post di dist/data/posts publik: buang link dari baris premium (kalau ada yang menyelip dari file sumber). */
+function hzSanitizePremiumJson() {
+  const dir = path.join(OUT_DIR, 'data', 'posts');
+  if (!fs.existsSync(dir)) return;
+  fs.readdirSync(dir).filter((f) => f.endsWith('.json')).forEach((f) => {
+    const p = path.join(dir, f);
+    let j;
+    try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return; }
+    const dl = j && j.download;
+    if (!dl) return;
+    let changed = false;
+    ['rowsTab1', 'rowsTab2'].forEach((k) => (dl[k] || []).forEach((r) => {
+      if (r && r.premium && r.link) { delete r.link; changed = true; }
+    }));
+    if (changed) {
+      fs.writeFileSync(p, JSON.stringify(j));
+      console.warn('Peringatan: link baris premium dibuang dari dist/data/posts/' + f + ' (jangan simpan link premium di sumber).');
+    }
+  });
+}
+
+function buildDlRow(name, url, link, isLast, fixSfx, prem) {
   const altR = hzExtractHeroCode(url) || name;
   const hasLogo = /logo/i.test(name);
   const logoQBtn = hasLogo
     ? '<button type="button" onclick="hzOpenLogoTooltip()" aria-label="Apa itu Logo?" style="position:absolute;top:50%;left:100%;margin-left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid #b5b5b5;background:#fff;color:#717171;font-size:9px;font-weight:700;font-family:\'Manrope\',sans-serif;cursor:pointer;padding:0;line-height:1;">?</button>'
     : '';
-  const dlBtn = link
+  const dlBtn = prem ? hzPremBtn(name, prem) : link
     ? '<a href="#" onclick="hzDlGateOpen(this);return false;" data-name="' + escHtml(name) + '" data-url="' + escHtml(link) + '" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;background:#fff;border:2px solid #e0e0e0;border-radius:10px;font-family:\'Manrope\',sans-serif;font-size:11px;font-weight:700;color:#111;text-decoration:none;white-space:nowrap;">Download</a>' + hzM2lSrc(link)
     : '<span style="display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;background:#e0e0e0;border:2px solid #e0e0e0;border-radius:10px;font-family:\'Manrope\',sans-serif;font-size:11px;font-weight:700;color:#999;white-space:nowrap;cursor:default;width:88px;height:30px;box-sizing:border-box;">Soon!</span>';
   const rowStyle = isLast ? '' : 'border-bottom:1px solid #f0f0f0;';
@@ -929,13 +980,13 @@ function buildDlRow(name, url, link, isLast, fixSfx) {
 }
 
 /* Baris Tab 2 — identik Tab 1, namareplace kuning (#FFC200), logo tooltip tetap ada */
-function buildDlRowTab2(name, url, link, isLast, fixSfx) {
+function buildDlRowTab2(name, url, link, isLast, fixSfx, prem) {
   const altR = hzExtractHeroCode(url) || name;
   const hasLogo = /logo/i.test(name);
   const logoQBtn = hasLogo
     ? '<button type="button" onclick="hzOpenLogoTooltip()" aria-label="Apa itu Logo?" style="position:absolute;top:50%;left:100%;margin-left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid #b5b5b5;background:#fff;color:#717171;font-size:9px;font-weight:700;font-family:\'Manrope\',sans-serif;cursor:pointer;padding:0;line-height:1;">?</button>'
     : '';
-  const dlBtn = link
+  const dlBtn = prem ? hzPremBtn(name, prem) : link
     ? '<a href="#" onclick="hzDlGateOpen(this);return false;" data-name="' + escHtml(name) + '" data-url="' + escHtml(link) + '" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;background:#fff;border:2px solid #e0e0e0;border-radius:10px;font-family:\'Manrope\',sans-serif;font-size:11px;font-weight:700;color:#111;text-decoration:none;white-space:nowrap;">Download</a>' + hzM2lSrc(link)
     : '<span style="display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;background:#e0e0e0;border:2px solid #e0e0e0;border-radius:10px;font-family:\'Manrope\',sans-serif;font-size:11px;font-weight:700;color:#999;white-space:nowrap;cursor:default;width:88px;height:30px;box-sizing:border-box;">Soon!</span>';
   const rowStyle = isLast ? '' : 'border-bottom:1px solid #f0f0f0;';
@@ -966,8 +1017,8 @@ function buildDlInject(dl) {
   dl = dl || {};
   const rowsTab1 = dl.rowsTab1 || [];
   const rowsTab2 = dl.rowsTab2 || [];
-  const rowsHtml = (rows) => rows.map((r, i) => buildDlRow(r.name, r.url, r.link, i === rows.length - 1, !!r.fixSfx)).join('');
-  const rowsHtmlTab2 = (rows) => rows.map((r, i) => buildDlRowTab2(r.name, r.url, r.link, i === rows.length - 1, !!r.fixSfx)).join('');
+  const rowsHtml = (rows) => rows.map((r, i) => buildDlRow(r.name, r.url, r.link, i === rows.length - 1, !!r.fixSfx, (r.premium ? { idr: r.priceIdr, eur: r.priceEur } : null))).join('');
+  const rowsHtmlTab2 = (rows) => rows.map((r, i) => buildDlRowTab2(r.name, r.url, r.link, i === rows.length - 1, !!r.fixSfx, (r.premium ? { idr: r.priceIdr, eur: r.priceEur } : null))).join('');
 
   if (!dl.dual) {
     return hzWithFixSfxScript(buildDlTableWrap(rowsHtml(rowsTab1)));
@@ -1311,6 +1362,7 @@ function generatePostPages() {
     const longstory = data.longstory || '';
     const shortstory = longstory; // truncation visual ditangani CSS line-clamp, bukan JS — sesuai tool asli
     const { pasifHtml, skillsHtml } = buildAbilitiesHtml(data);
+    HZ_CUR_SLUG = slug;
     const dlInject = buildDlInject(data.download);
     const tooltipLogo = data.tooltipLogo || {};
     const tooltipDlTab = data.tooltipDlTab || {};
@@ -1580,6 +1632,10 @@ function verifyDist() {
       try { const o = mv && JSON.parse(mv[1]); okv = !!o && Object.keys(o).length > 0 && Object.values(o).every((v) => Number.isInteger(v) && v >= 0); } catch (e) { okv = false; }
       need(okv, rel + ': window.HZ_VIEWS tidak ada/tidak valid padahal snapshot tersedia');
     } else need(html.indexOf('HZ_VIEWS') === -1, rel + ': HZ_VIEWS ada di halaman yang tidak seharusnya');
+    /* Download Premium: tombol premium <-> popup (tepat satu) <-> tanpa data-url/anchor Move2Link di tombol premium. */
+    const nPrem = (html.match(/class="hz-dl-prem"/g) || []).length;
+    need((html.match(/id="hz-pm-overlay"/g) || []).length === (nPrem ? 1 : 0), rel + ': popup premium harus tepat 1 bila ada tombol premium, dan 0 bila tidak ada');
+    need(!/class="hz-dl-prem"[^>]*data-url=/.test(html), rel + ': tombol premium memuat data-url (link bocor)');
     const ph = html.match(/\{\{[A-Z0-9_]{3,}\}\}/);
     need(!ph, rel + ': placeholder template tersisa ' + (ph ? ph[0] : ''));
     const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
@@ -1589,6 +1645,14 @@ function verifyDist() {
     }
   });
   walk(OUT_DIR);
+  PREM_ERRORS.forEach((e) => problems.push(e));
+  const premJsonDir = path.join(OUT_DIR, 'data', 'posts');
+  if (fs.existsSync(premJsonDir)) fs.readdirSync(premJsonDir).filter((f) => f.endsWith('.json')).forEach((f) => {
+    try {
+      const dl = (JSON.parse(fs.readFileSync(path.join(premJsonDir, f), 'utf8')) || {}).download || {};
+      ['rowsTab1', 'rowsTab2'].forEach((k) => (dl[k] || []).forEach((r) => { if (r && r.premium && r.link) problems.push('data/posts/' + f + ': baris premium "' + r.name + '" masih memuat link'); }));
+    } catch (e) { /* JSON rusak ditangani di tempat lain */ }
+  });
   if (problems.length) {
     console.error('\nPAGAR PENGAMAN BUILD GAGAL (' + problems.length + ' masalah):');
     problems.slice(0, 25).forEach((p) => console.error('  - ' + p));
@@ -1598,6 +1662,18 @@ function verifyDist() {
   }
   console.log('Pagar pengaman build: OK (CSS utuh, semua halaman memuat stylesheet, JSON-LD valid).');
 }
+/* Peringatan (tidak menggagalkan build): salinan popup premium di tool (live-preview) harus sama dengan public/partials/premium-popup.html. */
+(function hzCheckToolPremiumSync() {
+  try {
+    const tp = path.join(__dirname, 'tool', 'post-editor-tool.html');
+    const pp = path.join(SRC_DIR, 'partials', 'premium-popup.html');
+    if (!fs.existsSync(tp) || !fs.existsSync(pp)) return;
+    const m = /var HZ_PREM_POPUP = ("[^\r\n]*");/.exec(fs.readFileSync(tp, 'utf8'));
+    const norm = (x) => String(x).replace(/\r/g, '');
+    if (!m || norm(JSON.parse(m[1])) !== norm(fs.readFileSync(pp, 'utf8'))) console.warn('Peringatan: popup premium di tool/post-editor-tool.html tidak sama dengan public/partials/premium-popup.html — jalankan: node sync-premium-popup.js');
+  } catch (e) { console.warn('Peringatan: gagal memeriksa sinkron popup premium di tool (' + e.message + ')'); }
+})();
+hzSanitizePremiumJson();
 verifyDist();
 
 console.log('Build selesai. Output di:', OUT_DIR);

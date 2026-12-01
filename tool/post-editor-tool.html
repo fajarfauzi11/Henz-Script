@@ -78,6 +78,14 @@ input[type="text"]::placeholder,input[type="password"]::placeholder,textarea::pl
 .fixsfx-check-wrap{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(21,101,192,.06);border:1px solid rgba(21,101,192,.18);border-radius:8px;cursor:pointer;user-select:none;}
 .fixsfx-check-wrap input[type=checkbox]{width:15px;height:15px;accent-color:#1565c0;cursor:pointer;flex-shrink:0;}
 .fixsfx-check-wrap span{font-size:12px;font-weight:600;color:#1565c0;font-family:'Inter',sans-serif;}
+.prem-check-wrap{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(242,192,55,.14);border:1px solid rgba(184,134,11,.4);border-radius:8px;cursor:pointer;user-select:none;}
+.prem-check-wrap input[type=checkbox]{width:15px;height:15px;accent-color:#B8860B;cursor:pointer;flex-shrink:0;}
+.prem-check-wrap span{font-size:12px;font-weight:600;color:#8a6508;font-family:'Inter',sans-serif;}
+.prem-price-box{display:none;gap:8px;margin-top:6px;}
+.prem-price-box.on{display:flex;}
+.prem-price-box label{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;font-size:9px;font-weight:700;color:#8a6508;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:.5px;}
+.prem-price-box select{width:100%;padding:7px 8px;border:1px solid rgba(184,134,11,.45);border-radius:8px;font-size:12px;font-family:'Inter',sans-serif;background:#fff;color:#111;}
+.field.prem-off{opacity:.45;}
 /* Toggle visibilitas post (Publik / Tidak publik) */
 .vis-seg{display:flex;border:1px solid var(--b3);border-radius:10px;overflow:hidden;background:var(--s3);}
 .vis-opt{flex:1;padding:10px 0;border:none;background:transparent;color:var(--t2);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;}
@@ -1002,6 +1010,7 @@ Disclaimer : Tag skin atau logo akan tetap terlihat di potret pada history gamep
           <input type="checkbox" id="fixsfx1" onchange="scheduleLiveUpdate()"/>
           <span>Fix SFX · badge di atas nama replace</span>
         </label>
+        <div data-prem-slot="prem1"></div>
       </div>
     </div>
 
@@ -1030,6 +1039,7 @@ Disclaimer : Tag skin atau logo akan tetap terlihat di potret pada history gamep
           <input type="checkbox" id="fixsfxlast" onchange="scheduleLiveUpdate()"/>
           <span>Fix SFX · badge di atas nama replace</span>
         </label>
+        <div data-prem-slot="premlast"></div>
       </div>
     </div>
 
@@ -1076,6 +1086,7 @@ Disclaimer : Tag skin atau logo akan tetap terlihat di potret pada history gamep
             <input type="checkbox" id="t2_fixsfx1" onchange="scheduleLiveUpdate()"/>
             <span>Fix SFX · badge di atas nama replace</span>
           </label>
+          <div data-prem-slot="t2_prem1"></div>
         </div>
       </div>
 
@@ -1104,6 +1115,7 @@ Disclaimer : Tag skin atau logo akan tetap terlihat di potret pada history gamep
             <input type="checkbox" id="t2_fixsfxlast" onchange="scheduleLiveUpdate()"/>
             <span>Fix SFX · badge di atas nama replace</span>
           </label>
+          <div data-prem-slot="t2_premlast"></div>
         </div>
       </div>
 
@@ -1801,6 +1813,7 @@ function addDlBlok(){
       '<div class="field"><div class="field-label" style="font-size:9px">Link Download <span class="field-badge">linkreplace'+idx+'</span></div>'+
         '<input type="text" id="linkreplace'+idx+'" placeholder="https://sfile.co/xxx"/></div>'+
       '<label class="fixsfx-check-wrap"><input type="checkbox" id="fixsfx'+idx+'" onchange="scheduleLiveUpdate()"/><span>Fix SFX · badge di atas nama replace</span></label>'+
+      hzPremBlock('prem'+idx)+
     '</div>';
   mid.appendChild(card);
   attachAllListeners();
@@ -1908,6 +1921,7 @@ function addDlBlokT2(){
       '<div class="field"><div class="field-label" style="font-size:9px">Link Download <span class="field-badge">t2_linkreplace'+idx+'</span></div>'+
         '<input type="text" id="t2_linkreplace'+idx+'" placeholder="https://sfile.co/xxx"/></div>'+
       '<label class="fixsfx-check-wrap"><input type="checkbox" id="t2_fixsfx'+idx+'" onchange="scheduleLiveUpdate()"/><span>Fix SFX · badge di atas nama replace</span></label>'+
+      hzPremBlock('t2_prem'+idx)+
     '</div>';
   mid.appendChild(card);
   attachAllListeners();
@@ -1965,6 +1979,47 @@ function hzBuildBadgeHtml(){
 }
 function vc(id){ var el = document.getElementById(id); return !!(el && el.checked); }
 function hzSetCheck(id, on){ var el = document.getElementById(id); if(el) el.checked = !!on; }
+/* ── Download Premium per baris (checkbox + harga tetap). Baris premium TIDAK menyimpan link (lihat build.js hzPremBtn). ── */
+var HZ_PREM_IDR = [10000,15000,20000,25000,30000,40000,50000,75000,100000];  // pilihan harga Rupiah (ubah daftar ini kalau perlu)
+var HZ_PREM_EUR = [1,2,3,4,5,7,10,15,20];                                     // pilihan harga EUR = nilai top-up Eneba yang harus dibeli
+var HZ_PREM_CROWN = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#3B2A00"/><path d="M12 9.5v6M9.4 13.2L12 15.8l2.6-2.6" stroke="#F2C037" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="3" cy="7.6" r="1.5" fill="#3B2A00"/><circle cx="12" cy="4.6" r="1.5" fill="#3B2A00"/><circle cx="21" cy="7.6" r="1.5" fill="#3B2A00"/></svg>';
+function hzPremFmtIdr(n){ return 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function hzPremOpts(list, sel, fmt){
+  return list.map(function(n){ return '<option value="'+n+'"'+(n===sel?' selected':'')+'>'+fmt(n)+'</option>'; }).join('');
+}
+function hzPremBlock(id){
+  return '<label class="prem-check-wrap"><input type="checkbox" id="'+id+'" onchange="hzPremToggle(\''+id+'\')"/><span>Download Premium · tombol emas, tanpa link &amp; tanpa gerbang iklan</span></label>'
+    + '<div class="prem-price-box" id="'+id+'_box">'
+    + '<label>Harga IDR<select id="'+id+'_idr" onchange="scheduleLiveUpdate()">'+hzPremOpts(HZ_PREM_IDR, 25000, hzPremFmtIdr)+'</select></label>'
+    + '<label>Harga EUR<select id="'+id+'_eur" onchange="scheduleLiveUpdate()">'+hzPremOpts(HZ_PREM_EUR, 2, function(n){ return '\u20AC'+n; })+'</select></label>'
+    + '</div>';
+}
+function hzPremLinkId(id){ return id.replace('prem', 'linkreplace').replace('linkreplacelast', 'linkreplaceterakhir'); }
+function hzPremToggle(id){
+  var on = vc(id);
+  var box = document.getElementById(id+'_box'); if(box) box.classList.toggle('on', on);
+  var lk = document.getElementById(hzPremLinkId(id));
+  if(lk){ lk.disabled = on; var f = lk.closest ? lk.closest('.field') : null; if(f) f.classList.toggle('prem-off', on); }
+  scheduleLiveUpdate();
+}
+function hzPremGet(id){
+  if(!vc(id)) return null;
+  return { idr: parseInt(v(id+'_idr'), 10) || 0, eur: parseFloat(v(id+'_eur')) || 0 };
+}
+function hzPremSetSel(selId, val){
+  var sel = document.getElementById(selId); if(!sel || val == null || val === '') return;
+  var found = false;
+  for(var i=0; i<sel.options.length; i++){ if(parseFloat(sel.options[i].value) === parseFloat(val)){ found = true; break; } }
+  if(!found){ var o = document.createElement('option'); o.value = String(val); o.textContent = (selId.slice(-4) === '_eur' ? '\u20AC'+val : hzPremFmtIdr(val)); sel.appendChild(o); }  // nilai di luar daftar tetap dipertahankan
+  sel.value = String(val);
+}
+function hzPremLoad(id, row){
+  var cb = document.getElementById(id); if(!cb) return;
+  cb.checked = !!(row && row.premium);
+  if(cb.checked){ hzPremSetSel(id+'_idr', row.priceIdr); hzPremSetSel(id+'_eur', row.priceEur); }
+  hzPremToggle(id);
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-prem-slot]'), function(sl){ sl.innerHTML = hzPremBlock(sl.getAttribute('data-prem-slot')); });
 function s57(str){ return str.length>57?str.substring(0,57)+'...':str; }
 function s82(str){ return str.length>82?str.substring(0,82)+'...':str; }
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -2207,14 +2262,16 @@ var HZ_FIXSFX_SCRIPT = ''
 function hzWithFixSfxScript(html) {
   return html.indexOf('data-hz-fixsfx') !== -1 ? html + HZ_FIXSFX_SCRIPT : html;
 }
-function buildDlRow(name, url, link, isLast, isT2, fixSfx){
+function buildDlRow(name, url, link, isLast, isT2, fixSfx, prem){
   var altR  = hzExtractHeroCode(url) || name;
   var hasLogo = /logo/i.test(name);
   var nameColor = isT2 ? '#FFC200' : '#111';
   var logoQBtn = hasLogo
     ? '<button type="button" onclick="hzOpenLogoTooltip()" aria-label="Apa itu Logo?" style="position:absolute;top:50%;left:100%;margin-left:4px;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid #b5b5b5;background:#fff;color:#717171;font-size:9px;font-weight:700;font-family:\'Manrope\',sans-serif;cursor:pointer;padding:0;line-height:1;">?</button>'
     : '';
-  var dlBtn = link
+  var dlBtn = prem
+    ? '<a href="#" class="hz-dl-prem" onclick="hzPremOpen(this);return false;" data-name="'+esc(name)+'" data-idr="'+prem.idr+'" data-eur="'+prem.eur+'" aria-haspopup="dialog">'+HZ_PREM_CROWN+'Premium</a>'
+    : link
     ? '<a href="#" onclick="hzDlGateOpen(this);return false;" data-name="'+esc(name)+'" data-url="'+esc(link)+'" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;background:#fff;border:2px solid #e0e0e0;border-radius:10px;font-family:\'Manrope\',sans-serif;font-size:11px;font-weight:700;color:#111;text-decoration:none;white-space:nowrap;">Download</a>' + '<a class="hz-m2l-src" href="'+esc(link)+'" hidden tabindex="-1" aria-hidden="true" rel="nofollow noopener"></a>'
     : '<span style="display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;background:#e0e0e0;border:2px solid #e0e0e0;border-radius:10px;font-family:\'Manrope\',sans-serif;font-size:11px;font-weight:700;color:#999;white-space:nowrap;cursor:default;width:88px;height:30px;box-sizing:border-box;">Soon!</span>';
   var rowStyle = isLast ? '' : 'border-bottom:1px solid #f0f0f0;';
@@ -2232,7 +2289,7 @@ function buildDlTableRows(isT2){
   var html = '';
 
   // Blok pertama
-  html += buildDlRow(v(pfx+'replace1'), v(pfx+'urlreplace1'), v(pfx+'linkreplace1'), false, isT2, vc(pfx+'fixsfx1'));
+  html += buildDlRow(v(pfx+'replace1'), v(pfx+'urlreplace1'), v(pfx+'linkreplace1'), false, isT2, vc(pfx+'fixsfx1'), hzPremGet(pfx+'prem1'));
 
   // Blok tengah dinamis
   var mid = document.getElementById(midId);
@@ -2242,12 +2299,12 @@ function buildDlTableRows(isT2){
       var m = card.id.match(isT2 ? /dl-mid-t2-(\d+)/ : /dl-mid-(\d+)/);
       if(!m) return;
       var idx = m[1];
-      html += buildDlRow(v(pfx+'replace'+idx), v(pfx+'urlreplace'+idx), v(pfx+'linkreplace'+idx), false, isT2, vc(pfx+'fixsfx'+idx));
+      html += buildDlRow(v(pfx+'replace'+idx), v(pfx+'urlreplace'+idx), v(pfx+'linkreplace'+idx), false, isT2, vc(pfx+'fixsfx'+idx), hzPremGet(pfx+'prem'+idx));
     });
   }
 
   // Blok terakhir
-  html += buildDlRow(v(pfx+'replacelast'), v(pfx+'urlreplaceterakhir'), v(pfx+'linkreplaceterakhir'), true, isT2, vc(pfx+'fixsfxlast'));
+  html += buildDlRow(v(pfx+'replacelast'), v(pfx+'urlreplaceterakhir'), v(pfx+'linkreplaceterakhir'), true, isT2, vc(pfx+'fixsfxlast'), hzPremGet(pfx+'premlast'));
 
   return html;
 }
@@ -2374,6 +2431,7 @@ function buildHTML(){
     '<span style="$1background:#e0e0e0;border-color:#e0e0e0;color:#999;cursor:default;width:88px;height:30px;box-sizing:border-box;">Soon!</span>'
   );
 
+  tpl = hzAppendPremPopup(tpl);
   return tpl;
 
 }
@@ -2407,6 +2465,8 @@ function hzCollectDlRows(pfx){
   function mk(nameId, urlId, linkId, fxId){
     var r = { name: v(nameId), url: v(urlId), link: v(linkId) };
     if(vc(fxId)) r.fixSfx = true;
+    var pr = hzPremGet(fxId.replace('fixsfx', 'prem'));
+    if(pr){ r.premium = true; r.priceIdr = pr.idr; r.priceEur = pr.eur; r.link = ''; }  // baris premium: link TIDAK disimpan
     return r;
   }
   rows.push(mk(pfx+'replace1', pfx+'urlreplace1', pfx+'linkreplace1', pfx+'fixsfx1'));
@@ -2652,6 +2712,7 @@ function hzLoadFromJson(jsonString, filename){
       hzSetField(pfx+'urlreplace1', rows[0].url || '');
       hzSetField(pfx+'linkreplace1', rows[0].link || '');
       hzSetCheck(pfx+'fixsfx1', rows[0].fixSfx);
+      hzPremLoad(pfx+'prem1', rows[0]);
     }
     var last = rows.length > 1 ? rows[rows.length-1] : null;
     if(last){
@@ -2659,6 +2720,7 @@ function hzLoadFromJson(jsonString, filename){
       hzSetField(pfx+'urlreplaceterakhir', last.url || '');
       hzSetField(pfx+'linkreplaceterakhir', last.link || '');
       hzSetCheck(pfx+'fixsfxlast', last.fixSfx);
+      hzPremLoad(pfx+'premlast', last);
     }
     for(var i=1; i<rows.length-1; i++){
       if(isT2) addDlBlokT2(); else addDlBlok();
@@ -2667,6 +2729,7 @@ function hzLoadFromJson(jsonString, filename){
       hzSetField(pfx+'urlreplace'+idx, rows[i].url || '');
       hzSetField(pfx+'linkreplace'+idx, rows[i].link || '');
       hzSetCheck(pfx+'fixsfx'+idx, rows[i].fixSfx);
+      hzPremLoad(pfx+'prem'+idx, rows[i]);
     }
   }
   loadDlRows(rowsT1, '', false);
@@ -2705,6 +2768,15 @@ function hzLoadFromJson(jsonString, filename){
   hzShowLoadStatus(messages, false, false);
 }
 
+
+/* HZ_PREM_POPUP_BEGIN — dibuat otomatis oleh sync-premium-popup.js dari public/partials/premium-popup.html, JANGAN edit manual */
+var HZ_PREM_POPUP = "\u003C!-- ═══════════════════════════════════════════════\r\n     DOWNLOAD PREMIUM — popup pembayaran (QRIS + global/Eneba)\r\n     Sumber tunggal: public/partials/premium-popup.html. Disuntik build.js (injectPremiumPopup) HANYA ke halaman post yang punya\r\n     baris premium (class hz-dl-prem). Salinan teks ini ditanam di tool (HZ_PREM_POPUP) untuk live-preview — kalau file ini\r\n     diubah, jalankan ulang skrip sinkron di tool (aturan tiga-file).\r\n     Data kontak/pembayaran ada di objek CFG pada \u003Cscript> di bawah.\r\n     ═══════════════════════════════════════════════ -->\r\n\u003Cstyle id=\"hz-pm-style\">\r\n.hz-dl-prem{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px 7px 11px;background:#F2C037;border:2px solid #B8860B;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;color:#3B2A00;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .15s}\r\n.hz-dl-prem::after{content:\"\";position:absolute;top:-20%;left:-40%;width:22%;height:140%;background:rgba(255,255,255,.5);transform:skewX(-20deg);animation:hzPmShine 2.8s ease-in-out infinite;pointer-events:none}\r\n.hz-dl-prem:hover{transform:translateY(-1px)}\r\n.hz-dl-prem:active{transform:scale(.97)}\r\n.hz-dl-prem:focus-visible{outline:2px solid #B8860B;outline-offset:2px}\r\n@keyframes hzPmShine{0%{left:-40%}55%,100%{left:130%}}\r\n@keyframes hzPmFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\r\n.hz-post-tooltip-box.hz-pm-box{max-width:400px;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;font-family:'Manrope',sans-serif}\r\n.hz-pm-body{padding:14px 20px 20px}\r\n.hz-pm-strip{display:flex;align-items:center;gap:10px;background:#FFF3C4;border:1px solid #E3B93C;border-radius:10px;padding:10px 12px}\r\n.hz-pm-strip-t{flex:1;min-width:0}\r\n.hz-pm-strip-t b{display:block;font-size:13px;font-weight:700;color:#5C4300}\r\n.hz-pm-strip-t span{display:block;font-size:12px;font-weight:500;color:#7A5C00;line-height:1.4}\r\n.hz-pm-price{font-size:15px;font-weight:800;color:#5C4300;white-space:nowrap}\r\n.hz-pm-seg{position:relative;display:flex;background:rgba(0,0,0,.08);border-radius:9999px;padding:4px;height:48px;margin-top:14px;user-select:none}\r\n.hz-pm-th{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-bottom:2px solid rgba(0,0,0,.14);border-radius:9999px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:transform .32s cubic-bezier(.34,1.45,.64,1);pointer-events:none}\r\n.hz-pm-sb{position:relative;z-index:1;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;border-radius:9999px;font-family:inherit;font-size:13px;font-weight:700;color:#6b6b6b;cursor:pointer;transition:color .2s,transform .12s}\r\n.hz-pm-sb:hover{color:#111}\r\n.hz-pm-sb:active{transform:scale(.96)}\r\n.hz-pm-sb:focus-visible{outline:2px solid #111;outline-offset:1px}\r\n.hz-pm-sb[aria-pressed=\"true\"]{color:#111}\r\n.hz-pm-sb svg{flex:none;transition:transform .35s cubic-bezier(.34,1.45,.64,1)}\r\n.hz-pm-sb[aria-pressed=\"true\"] svg{transform:scale(1.12) rotate(-6deg)}\r\n.hz-pm-panel{margin-top:14px;animation:hzPmFade .28s ease both}\r\n.hz-pm-qr{width:232px;max-width:100%;margin:0 auto;background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:10px}\r\n.hz-pm-qr img{display:block;width:100%;height:auto;aspect-ratio:1/1;image-rendering:pixelated}\r\n.hz-pm-qrfail{display:none;font-size:12px;color:#8A5300;text-align:center;padding:60px 6px;line-height:1.5}\r\n.hz-pm-merch{text-align:center;font-size:12px;font-weight:600;color:#717171;margin:8px 0 10px}\r\n.hz-pm-st{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:500;color:#717171;line-height:1.5;margin:0 0 6px}\r\n.hz-pm-st b{font-weight:800;color:#111}\r\n.hz-pm-n{flex:none;width:18px;height:18px;border-radius:50%;background:#f0f0f0;color:#111;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}\r\n.hz-pm-eneba{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 28px;background:#EEEDFE;color:#3C3489;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;text-decoration:none;transition:transform .15s}\r\n.hz-pm-eneba:hover{transform:translateY(-2px)}\r\n.hz-pm-eneba:active{transform:scale(.97)}\r\n.hz-pm-warn{display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:#FFF4E0;color:#8A5300;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;line-height:1.5}\r\n.hz-pm-cl{margin:16px 0 8px;font-size:13px;font-weight:800;color:#111}\r\n.hz-pm-contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\r\n.hz-pm-cb{display:flex;align-items:center;justify-content:center;gap:6px;border:0;color:#fff;font-family:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:10px 6px;cursor:pointer;text-decoration:none;transition:transform .15s;min-width:0}\r\n.hz-pm-cb:hover{transform:translateY(-2px)}\r\n.hz-pm-cb:active{transform:scale(.97)}\r\n.hz-pm-cb:focus-visible{outline:2px solid #111;outline-offset:2px}\r\n.hz-pm-nt{margin:8px 0 0;font-size:11px;font-weight:500;color:#9a9a9a;text-align:center;line-height:1.5}\r\n@media (prefers-reduced-motion:reduce){.hz-dl-prem::after{display:none}.hz-pm-th,.hz-pm-sb,.hz-pm-sb svg,.hz-pm-cb,.hz-pm-eneba{transition:none}.hz-pm-panel{animation:none}}\r\nhtml[data-theme=\"dark\"] .hz-pm-strip{background:rgba(242,192,55,.12);border-color:rgba(242,192,55,.4)}\r\nhtml[data-theme=\"dark\"] .hz-pm-strip-t b,html[data-theme=\"dark\"] .hz-pm-price{color:#F6D878}\r\nhtml[data-theme=\"dark\"] .hz-pm-strip-t span{color:#D9B84C}\r\nhtml[data-theme=\"dark\"] .hz-pm-seg{background:var(--hz-btn-hi)}\r\nhtml[data-theme=\"dark\"] .hz-pm-sb{color:#18181b}\r\nhtml[data-theme=\"dark\"] .hz-pm-sb:hover,html[data-theme=\"dark\"] .hz-pm-sb[aria-pressed=\"true\"]{color:#fff}\r\nhtml[data-theme=\"dark\"] .hz-pm-th{background:var(--hz-ctl);box-shadow:0 1px 3px rgba(0,0,0,.5);border-bottom-color:rgba(0,0,0,.35)}\r\nhtml[data-theme=\"dark\"] .hz-pm-st,html[data-theme=\"dark\"] .hz-pm-merch{color:var(--hz-text-3)}\r\nhtml[data-theme=\"dark\"] .hz-pm-st b,html[data-theme=\"dark\"] .hz-pm-cl{color:var(--hz-text)}\r\nhtml[data-theme=\"dark\"] .hz-pm-n{background:var(--hz-surface-3);color:var(--hz-text)}\r\nhtml[data-theme=\"dark\"] .hz-pm-eneba{background:rgba(124,111,255,.18);color:#B8B2FF}\r\nhtml[data-theme=\"dark\"] .hz-pm-warn{background:rgba(255,170,0,.12);color:#FFC66D}\r\nhtml[data-theme=\"dark\"] .hz-pm-nt{color:var(--hz-text-4)}\r\nhtml[data-theme=\"dark\"] .hz-pm-cb:focus-visible,html[data-theme=\"dark\"] .hz-pm-sb:focus-visible{outline-color:#fff}\r\n\u003C/style>\r\n\u003Cdiv id=\"hz-pm-overlay\" class=\"hz-post-tooltip-overlay\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"hz-pm-title\" onclick=\"hzPremClose(event)\">\r\n  \u003Cdiv class=\"hz-post-tooltip-box hz-pm-box\" onclick=\"event.stopPropagation()\">\r\n    \u003Cdiv class=\"hz-post-tooltip-head\">\r\n      \u003Cspan id=\"hz-pm-title\">Premium\u003C/span>\r\n      \u003Cbutton type=\"button\" id=\"hz-pm-close\" class=\"hz-post-tooltip-close\" onclick=\"hzPremClose()\" aria-label=\"Tutup\">\r\n        \u003Csvg width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" viewBox=\"0 0 24 24\">\u003Cline x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/>\u003Cline x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/>\u003C/svg>\r\n      \u003C/button>\r\n    \u003C/div>\r\n    \u003Chr class=\"hz-post-tooltip-hr\"/>\r\n    \u003Cdiv class=\"hz-pm-body\">\r\n      \u003Cdiv class=\"hz-pm-strip\">\r\n        \u003Csvg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">\u003Cpath d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z\" fill=\"#B8860B\"/>\u003Cpath d=\"M12 9.5v6M9.4 13.2L12 15.8l2.6-2.6\" stroke=\"#FFF3C4\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\u003C/svg>\r\n        \u003Cdiv class=\"hz-pm-strip-t\">\u003Cb>Script premium\u003C/b>\u003Cspan id=\"hz-pm-sub\">\u003C/span>\u003C/div>\r\n        \u003Cdiv id=\"hz-pm-price\" class=\"hz-pm-price\">\u003C/div>\r\n      \u003C/div>\r\n      \u003Cdiv class=\"hz-pm-seg\" role=\"group\" aria-label=\"Pilih metode pembayaran\">\r\n        \u003Cspan class=\"hz-pm-th\" id=\"hz-pm-th\">\u003C/span>\r\n        \u003Cbutton type=\"button\" class=\"hz-pm-sb\" id=\"hz-pm-b0\" aria-pressed=\"true\" onclick=\"hzPmSw(0)\">\r\n          \u003Csvg width=\"20\" height=\"14\" viewBox=\"0 0 20 14\" aria-hidden=\"true\">\u003Crect x=\"0.5\" y=\"0.5\" width=\"19\" height=\"13\" rx=\"2.5\" fill=\"#fff\" stroke=\"#c9c9c9\"/>\u003Cpath d=\"M3 .5h14A2.5 2.5 0 0 1 19.5 3v4h-19V3A2.5 2.5 0 0 1 3 .5z\" fill=\"#E70011\"/>\u003C/svg>\r\n          Indonesia - IDR\r\n        \u003C/button>\r\n        \u003Cbutton type=\"button\" class=\"hz-pm-sb\" id=\"hz-pm-b1\" aria-pressed=\"false\" onclick=\"hzPmSw(1)\">\r\n          \u003Csvg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\u003Ccircle cx=\"12\" cy=\"12\" r=\"9\"/>\u003Cellipse cx=\"12\" cy=\"12\" rx=\"4\" ry=\"9\"/>\u003Cpath d=\"M3 12h18M4.5 7.5h15M4.5 16.5h15\"/>\u003C/svg>\r\n          Global - €\r\n        \u003C/button>\r\n      \u003C/div>\r\n      \u003Cdiv id=\"hz-pm-p0\" class=\"hz-pm-panel\">\r\n        \u003Cdiv class=\"hz-pm-qr\">\r\n          \u003Cimg id=\"hz-pm-qr\" data-src=\"/img/qris-henz-shop.png\" width=\"212\" height=\"212\" alt=\"Kode QRIS Henz Shop\" decoding=\"async\" onerror=\"this.style.display='none';document.getElementById('hz-pm-qrfail').style.display='block'\"/>\r\n          \u003Cdiv id=\"hz-pm-qrfail\" class=\"hz-pm-qrfail\">QRIS gagal dimuat. Hubungi admin lewat tombol di bawah.\u003C/div>\r\n        \u003C/div>\r\n        \u003Cdiv class=\"hz-pm-merch\">Henz Shop · QRIS\u003C/div>\r\n        \u003Cp class=\"hz-pm-st\">\u003Cspan class=\"hz-pm-n\">1\u003C/span>\u003Cspan>Scan QRIS dari e-wallet atau m-banking.\u003C/span>\u003C/p>\r\n        \u003Cp class=\"hz-pm-st\">\u003Cspan class=\"hz-pm-n\">2\u003C/span>\u003Cspan>Ketik nominal \u003Cb id=\"hz-pm-s2\">Rp 0\u003C/b>, lalu bayar.\u003C/span>\u003C/p>\r\n        \u003Cp class=\"hz-pm-st\" style=\"margin:0\">\u003Cspan class=\"hz-pm-n\">3\u003C/span>\u003Cspan>Kirim screenshot bukti ke admin.\u003C/span>\u003C/p>\r\n      \u003C/div>\r\n      \u003Cdiv id=\"hz-pm-p1\" class=\"hz-pm-panel\" style=\"display:none\">\r\n        \u003Cp class=\"hz-pm-st\">\u003Cspan class=\"hz-pm-n\">1\u003C/span>\u003Cspan>Buy \u003Cb>PayPal Instant Top Up\u003C/b> on Eneba worth \u003Cb id=\"hz-pm-s1\">€0\u003C/b>.\u003C/span>\u003C/p>\r\n        \u003Ca class=\"hz-pm-eneba\" href=\"https://www.eneba.com/paypal-instant-top-up-1-eur-global\" target=\"_blank\" rel=\"noopener\">Open Eneba \u003Csvg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003Cpath d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>\u003C/svg>\u003C/a>\r\n        \u003Cp class=\"hz-pm-st\">\u003Cspan class=\"hz-pm-n\">2\u003C/span>\u003Cspan>After payment, Eneba gives you a link. That link is your top-up key.\u003C/span>\u003C/p>\r\n        \u003Cp class=\"hz-pm-st\">\u003Cspan class=\"hz-pm-n\">3\u003C/span>\u003Cspan>Send the link to admin using the contacts below.\u003C/span>\u003C/p>\r\n        \u003Cp class=\"hz-pm-st\" style=\"margin:0\">\u003Cspan class=\"hz-pm-n\">4\u003C/span>\u003Cspan>Admin verifies it, then sends your script once the top-up arrives.\u003C/span>\u003C/p>\r\n        \u003Cdiv class=\"hz-pm-warn\">\u003Csvg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex:none;margin-top:1px\">\u003Cpath d=\"M12 9v4M12 17h.01M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/>\u003C/svg>\u003Cspan>Do not open or redeem the link yourself. Just send it to admin.\u003C/span>\u003C/div>\r\n      \u003C/div>\r\n      \u003Cp id=\"hz-pm-cl\" class=\"hz-pm-cl\">\u003C/p>\r\n      \u003Cdiv class=\"hz-pm-contacts\">\r\n        \u003Ca id=\"hz-pm-wa\" class=\"hz-pm-cb\" style=\"background:#25D366\" href=\"#\" target=\"_blank\" rel=\"noopener\">\u003Csvg width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"currentColor\" viewBox=\"0 0 24 24\">\u003Cpath d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/>\u003C/svg>WhatsApp\u003C/a>\r\n        \u003Ca id=\"hz-pm-tg\" class=\"hz-pm-cb\" style=\"background:#2AABEE\" href=\"#\" target=\"_blank\" rel=\"noopener\">\u003Csvg width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"currentColor\" viewBox=\"0 0 24 24\">\u003Cpath d=\"M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z\"/>\u003C/svg>Telegram\u003C/a>\r\n        \u003Cbutton id=\"hz-pm-dc\" type=\"button\" class=\"hz-pm-cb\" style=\"background:#5865F2\" onclick=\"hzPmDiscord()\">\u003Csvg width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"currentColor\" viewBox=\"0 0 24 24\">\u003Cpath d=\"M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z\"/>\u003C/svg>\u003Cspan id=\"hz-pm-dct\" aria-live=\"polite\">Discord\u003C/span>\u003C/button>\r\n      \u003C/div>\r\n      \u003Cp id=\"hz-pm-nt\" class=\"hz-pm-nt\">\u003C/p>\r\n    \u003C/div>\r\n  \u003C/div>\r\n\u003C/div>\r\n\u003Cscript id=\"hz-pm-script\">\r\n(function(){\r\n  /* ── Data kontak & pembayaran (ubah di sini) ── */\r\n  var CFG = { wa: '6285142600821', tg: 'ffguilo', dc: 'henzverse' };\r\n  var T = [\r\n    { sub: 'Dikirim admin setelah pembayaran terverifikasi.', cl: 'Kirim bukti ke admin',\r\n      nt: 'Pesan sudah berisi nama script ini. Tombol Discord menyalin username: ' + CFG.dc },\r\n    { sub: 'Sent by admin after payment is verified.', cl: 'Send the link to admin',\r\n      nt: 'The message already includes the script name. The Discord button copies the username: ' + CFG.dc }\r\n  ];\r\n  var cur = { name: '', idr: 0, eur: 0, i: 0, trigger: null };\r\n  var closeTimer = null, dcTimer = null;\r\n  function el(id){ return document.getElementById(id); }\r\n  function fmtIdr(n){ return 'Rp ' + String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.'); }\r\n  function fmtEur(n){ n = Number(n) || 0; return '\\u20AC' + (n % 1 === 0 ? String(n) : n.toFixed(2)); }\r\n  function fullTitle(){\r\n    var h = el('hz-hero-title'), t = h ? h.textContent.trim() : '';\r\n    return (t ? t + ' \\u2014 ' : '') + cur.name;\r\n  }\r\n  function message(){\r\n    var t = fullTitle(), u = location.href.split('#')[0];\r\n    if(cur.i === 0) return 'Halo admin Henz, saya mau beli script premium:\\n' + t + '\\nHarga: ' + fmtIdr(cur.idr) + ' (QRIS)\\nLink: ' + u + '\\n\\nBerikut bukti pembayaran saya:';\r\n    return 'Hello admin, I want to buy the premium script:\\n' + t + '\\nPrice: ' + fmtEur(cur.eur) + ' (PayPal top-up via Eneba)\\nLink: ' + u + '\\n\\nHere is my Eneba top-up link:';\r\n  }\r\n  function render(){\r\n    var i = cur.i;\r\n    el('hz-pm-th').style.transform = 'translateX(' + (i * 100) + '%)';\r\n    el('hz-pm-b0').setAttribute('aria-pressed', i === 0 ? 'true' : 'false');\r\n    el('hz-pm-b1').setAttribute('aria-pressed', i === 1 ? 'true' : 'false');\r\n    el('hz-pm-price').textContent = i === 0 ? fmtIdr(cur.idr) : fmtEur(cur.eur);\r\n    el('hz-pm-s2').textContent = fmtIdr(cur.idr);\r\n    el('hz-pm-s1').textContent = fmtEur(cur.eur);\r\n    el('hz-pm-sub').textContent = T[i].sub;\r\n    el('hz-pm-cl').textContent = T[i].cl;\r\n    el('hz-pm-nt').textContent = T[i].nt;\r\n    var q = encodeURIComponent(message());\r\n    el('hz-pm-wa').href = 'https://wa.me/' + CFG.wa + '?text=' + q;\r\n    el('hz-pm-tg').href = 'https://t.me/' + CFG.tg + '?text=' + q;\r\n  }\r\n  window.hzPmSw = function(i){\r\n    if(i === cur.i) return;\r\n    cur.i = i;\r\n    var a = el('hz-pm-p0'), b = el('hz-pm-p1'), s = i === 0 ? a : b, h = i === 0 ? b : a;\r\n    h.style.display = 'none'; s.style.display = 'block';\r\n    s.style.animation = 'none'; void s.offsetWidth; s.style.animation = '';\r\n    render();\r\n  };\r\n  window.hzPremOpen = function(btn){\r\n    var ov = el('hz-pm-overlay'); if(!ov) return;\r\n    clearTimeout(closeTimer);\r\n    cur.name = btn.getAttribute('data-name') || '';\r\n    cur.idr = parseInt(btn.getAttribute('data-idr'), 10) || 0;\r\n    cur.eur = parseFloat(btn.getAttribute('data-eur')) || 0;\r\n    cur.i = 0; cur.trigger = btn;\r\n    el('hz-pm-title').textContent = fullTitle();\r\n    el('hz-pm-p0').style.display = 'block'; el('hz-pm-p1').style.display = 'none';\r\n    var img = el('hz-pm-qr');\r\n    if(img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));\r\n    el('hz-pm-dct').textContent = 'Discord';\r\n    render();\r\n    ov.style.display = 'flex'; void ov.offsetWidth; ov.classList.add('open');\r\n    setTimeout(function(){ var c = el('hz-pm-close'); if(c) c.focus(); }, 60);\r\n  };\r\n  window.hzPremClose = function(e){\r\n    var ov = el('hz-pm-overlay'); if(!ov || !ov.classList.contains('open')) return;\r\n    ov.classList.remove('open');\r\n    closeTimer = setTimeout(function(){ ov.style.display = 'none'; }, 180);\r\n    if(cur.trigger && cur.trigger.focus) try { cur.trigger.focus(); } catch(x){}\r\n  };\r\n  window.hzPmDiscord = function(){\r\n    function done(){\r\n      var s = el('hz-pm-dct'); s.textContent = 'Disalin: ' + CFG.dc;\r\n      clearTimeout(dcTimer); dcTimer = setTimeout(function(){ s.textContent = 'Discord'; }, 2200);\r\n    }\r\n    function legacy(){\r\n      var t = document.createElement('textarea'); t.value = CFG.dc; t.setAttribute('readonly', '');\r\n      t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select();\r\n      try { document.execCommand('copy'); } catch(x){}\r\n      document.body.removeChild(t); done();\r\n    }\r\n    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CFG.dc).then(done, legacy);\r\n    else legacy();\r\n  };\r\n  document.addEventListener('keydown', function(e){\r\n    if(e.key === 'Escape'){ var ov = el('hz-pm-overlay'); if(ov && ov.classList.contains('open')) hzPremClose(); }\r\n  });\r\n})();\r\n\u003C/script>\r\n";
+/* HZ_PREM_POPUP_END */
+function hzAppendPremPopup(tpl){
+  if(tpl.indexOf('class="hz-dl-prem"') === -1 || tpl.indexOf('id="hz-pm-overlay"') !== -1) return tpl;
+  var i = tpl.lastIndexOf('</body>');
+  return i === -1 ? tpl + HZ_PREM_POPUP : tpl.slice(0, i) + HZ_PREM_POPUP + tpl.slice(i);
+}
 
 function updatePreview(tpl){
   var iframe = document.getElementById('preview-iframe');
@@ -4972,7 +5044,7 @@ return `<!DOCTYPE html>
         <span style="font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:600;color:#b7b7b7;">Slot banner Adsterra</span>
       </div>
       <div class="hz-dlgate-btn-wrap">
-        <p class="hz-dlgate-disclaimer">*Dengan mengklik dan berinteraksi dengan iklan yang tampil, kamu membantu Henz untuk terus menyediakan script premium secara gratis.</p>
+        <p class="hz-dlgate-disclaimer">*Dengan mengklik dan berinteraksi dengan iklan yang tampil, kamu membantu Henz untuk terus menyediakan script secara gratis.</p>
         <button type="button" id="hz-dlgate-btn" class="hz-dlgate-btn" onclick="hzDlGateBtnClick()">Download</button>
         <p id="hz-dlgate-caption" class="hz-dlgate-caption">Klik "Download" untuk menyiapkan link download kamu.</p>
       </div>
