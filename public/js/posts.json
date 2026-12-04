@@ -827,9 +827,14 @@
     "thumb": "https://i.ibb.co/0j93zSLN/paquito-kof.webp",
     "cat": "KOF",
     "hero": "Paquito",
-    "date": "8 Nov 2026",
+    "date": "04 Dec 2026",
     "author": "Henz",
-    "keywords": "Paquito Terry Bogard"
+    "keywords": "Paquito Terry Bogard",
+    "badge": "Fix size",
+    "upd": {
+      "t": 1796395045189,
+      "n": "Fix Size, Fix Skill Effect & SFX Replay"
+    }
   },
   {
     "id": 102,
