@@ -3,7 +3,7 @@
      Sumber tunggal: public/partials/premium-popup.html. Disuntik build.js (injectPremiumPopup) HANYA ke halaman post yang punya
      baris premium (class hz-dl-prem). Salinan teks ini ditanam di tool (HZ_PREM_POPUP) untuk live-preview — kalau file ini
      diubah, jalankan:  node sync-premium-popup.js   (aturan tiga-file).
-     Data kontak ada di objek CFG pada <script> di bawah.
+     Data kontak ada di objek CFG pada <script> di bawah. Teks popup benefit (dua bahasa: Indonesia & Global) ada di array TB pada <script> yang sama.
      ═══════════════════════════════════════════════ -->
 <style id="hz-pm-style">
 .hz-dl-prem{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px 7px 11px;background:#F2C037;border:2px solid #B8860B;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;color:#3B2A00;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .15s}
@@ -17,8 +17,13 @@
 .hz-pm-box .hz-post-tooltip-head{padding:14px 16px 0}
 .hz-pm-box .hz-post-tooltip-head span{font-size:15px;line-height:1.3}
 .hz-pm-body{padding:10px 16px 16px}
-.hz-pm-strip{display:flex;align-items:center;gap:10px;background:#FFF3C4;border:1px solid #E3B93C;border-radius:10px;padding:7px 12px}
-.hz-pm-lbl{flex:1;min-width:0;font-size:13px;font-weight:700;color:#5C4300}
+.hz-pm-strip{display:flex;align-items:center;gap:10px;width:100%;margin:0;min-height:46px;background:#FFF3C4;border:1px solid #E3B93C;border-radius:10px;padding:6px 12px;font-family:inherit;text-align:left;cursor:pointer;transition:transform .15s}
+.hz-pm-strip:hover{transform:translateY(-1px)}
+.hz-pm-strip:active{transform:scale(.98)}
+.hz-pm-strip:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+.hz-pm-sl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.hz-pm-sub{display:flex;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#8A5300}
+.hz-pm-lbl{font-size:13px;font-weight:700;color:#5C4300}
 .hz-pm-price{font-size:15px;font-weight:800;color:#5C4300;white-space:nowrap}
 .hz-pm-seg{position:relative;display:flex;background:rgba(0,0,0,.08);border-radius:9999px;padding:4px;height:44px;margin-top:10px;user-select:none}
 .hz-pm-th{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-bottom:2px solid rgba(0,0,0,.14);border-radius:9999px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:transform .32s cubic-bezier(.34,1.45,.64,1);pointer-events:none}
@@ -59,9 +64,29 @@
 .hz-pm-zoom-card img{display:block;width:min(86vw,340px);height:auto;aspect-ratio:1/1;image-rendering:pixelated;margin:0 auto}
 .hz-pm-zoom-cap{margin-top:8px;font-size:13px;font-weight:800;color:#111}
 .hz-pm-zoom-hint{margin-top:2px;font-size:11px;font-weight:600;color:#777}
-@media (prefers-reduced-motion:reduce){.hz-dl-prem::after{display:none}.hz-pm-th,.hz-pm-sb,.hz-pm-sb svg,.hz-pm-cb,.hz-pm-eneba,.hz-pm-qrb,.hz-pm-zoom{transition:none}.hz-pm-panel{animation:none}}
+#hz-pb-overlay{z-index:10000}
+.hz-post-tooltip-box.hz-pb-box{max-width:340px;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;font-family:'Manrope',sans-serif}
+.hz-pb-box .hz-post-tooltip-head{padding:14px 16px 0}
+.hz-pb-box .hz-post-tooltip-head span{font-size:15px;line-height:1.3}
+.hz-pb-ttl{display:flex;align-items:center;gap:10px;min-width:0}
+.hz-pb-crown{flex:none;width:32px;height:32px;border-radius:10px;background:#FFF3C4;color:#B8860B;display:flex;align-items:center;justify-content:center}
+.hz-pb-body{padding:8px 16px 16px}
+.hz-pb-sub{margin:0 0 12px;font-size:12.5px;font-weight:500;color:#717171;line-height:1.45}
+.hz-pb-li{display:flex;align-items:center;gap:10px;margin:0 0 9px}
+.hz-pb-ic{flex:none;width:30px;height:30px;border-radius:9px;background:#FFF3C4;color:#B8860B;display:flex;align-items:center;justify-content:center}
+.hz-pb-t{font-size:13.5px;font-weight:700;color:#111;line-height:1.3}
+.hz-pb-ok{display:flex;align-items:center;justify-content:center;width:100%;margin:6px 0 0;padding:10px;background:#F2C037;border:2px solid #B8860B;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;color:#3B2A00;cursor:pointer;transition:transform .15s}
+.hz-pb-ok:hover{transform:translateY(-1px)}
+.hz-pb-ok:active{transform:scale(.97)}
+.hz-pb-ok:focus-visible{outline:2px solid #B8860B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hz-dl-prem::after{display:none}.hz-pm-th,.hz-pm-sb,.hz-pm-sb svg,.hz-pm-cb,.hz-pm-eneba,.hz-pm-qrb,.hz-pm-zoom,.hz-pm-strip,.hz-pb-ok{transition:none}.hz-pm-panel{animation:none}}
 html[data-theme="dark"] .hz-pm-strip{background:rgba(242,192,55,.12);border-color:rgba(242,192,55,.4)}
 html[data-theme="dark"] .hz-pm-lbl,html[data-theme="dark"] .hz-pm-price{color:#F6D878}
+html[data-theme="dark"] .hz-pm-sub{color:#FFC66D}
+html[data-theme="dark"] .hz-pm-strip:focus-visible,html[data-theme="dark"] .hz-pb-ok:focus-visible{outline-color:#fff}
+html[data-theme="dark"] .hz-pb-sub{color:var(--hz-text-3)}
+html[data-theme="dark"] .hz-pb-t{color:var(--hz-text)}
+html[data-theme="dark"] .hz-pb-ic,html[data-theme="dark"] .hz-pb-crown{background:rgba(242,192,55,.14);color:#F2C037}
 html[data-theme="dark"] .hz-pm-seg{background:var(--hz-btn-hi)}
 html[data-theme="dark"] .hz-pm-sb{color:#18181b}
 html[data-theme="dark"] .hz-pm-sb:hover,html[data-theme="dark"] .hz-pm-sb[aria-pressed="true"]{color:#fff}
@@ -85,11 +110,14 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
       </button>
     </div>
     <div class="hz-pm-body">
-      <div class="hz-pm-strip">
+      <button type="button" id="hz-pm-strip" class="hz-pm-strip" onclick="hzPmBen(true)" aria-haspopup="dialog">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#B8860B"/><path d="M12 9.5v6M9.4 13.2L12 15.8l2.6-2.6" stroke="#FFF3C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-        <span id="hz-pm-lbl" class="hz-pm-lbl">Script Premium</span>
+        <span class="hz-pm-sl">
+          <span id="hz-pm-lbl" class="hz-pm-lbl">Script Premium</span>
+          <span class="hz-pm-sub"><span id="hz-pm-subt">Lihat benefit</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </span>
         <span id="hz-pm-price" class="hz-pm-price"></span>
-      </div>
+      </button>
       <div class="hz-pm-seg" role="group" aria-label="Pilih metode pembayaran">
         <span class="hz-pm-th" id="hz-pm-th"></span>
         <button type="button" class="hz-pm-sb" id="hz-pm-b0" aria-pressed="true" onclick="hzPmSw(0)">
@@ -132,6 +160,29 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     </div>
   </div>
 </div>
+<div id="hz-pb-overlay" class="hz-post-tooltip-overlay" role="dialog" aria-modal="true" aria-labelledby="hz-pb-title" onclick="hzPmBen(false)">
+  <div class="hz-post-tooltip-box hz-pb-box" onclick="event.stopPropagation()">
+    <div class="hz-post-tooltip-head">
+      <div class="hz-pb-ttl">
+        <div class="hz-pb-crown"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg></div>
+        <span id="hz-pb-title">Benefit Premium</span>
+      </div>
+      <button type="button" id="hz-pb-close" class="hz-post-tooltip-close" onclick="hzPmBen(false)" aria-label="Tutup">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="hz-pb-body">
+      <p id="hz-pb-sub" class="hz-pb-sub"></p>
+      <div class="hz-pb-li"><span class="hz-pb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span id="hz-pb-t0" class="hz-pb-t"></span></div>
+      <div class="hz-pb-li"><span class="hz-pb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span id="hz-pb-t1" class="hz-pb-t"></span></div>
+      <div class="hz-pb-li"><span class="hz-pb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg></span><span id="hz-pb-t2" class="hz-pb-t"></span></div>
+      <div class="hz-pb-li"><span class="hz-pb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M12 6c-.5 3-3 6-7 7.5"/><path d="M12.5 20l4.5-10 4.5 10M14 17h6"/></svg></span><span id="hz-pb-t3" class="hz-pb-t"></span></div>
+      <div class="hz-pb-li"><span class="hz-pb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/></svg></span><span id="hz-pb-t4" class="hz-pb-t"></span></div>
+      <div class="hz-pb-li"><span class="hz-pb-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span><span id="hz-pb-t5" class="hz-pb-t"></span></div>
+      <button type="button" id="hz-pb-ok" class="hz-pb-ok" onclick="hzPmBen(false)"></button>
+    </div>
+  </div>
+</div>
 <div id="hz-pm-zoom" class="hz-pm-zoom" role="dialog" aria-modal="true" aria-label="QRIS diperbesar" onclick="hzPmZoom(false)">
   <div class="hz-pm-zoom-card">
     <img id="hz-pm-qr2" alt="Kode QRIS Henz Shop (diperbesar)"/>
@@ -147,8 +198,25 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     { lbl: 'Script Premium', cl: 'Kirim bukti ke admin' },
     { lbl: 'Premium Script', cl: 'Send the link to admin' }
   ];
+  /* Teks popup benefit per section: [0] Indonesia, [1] Global (Inggris) */
+  var TB = [
+    { sub: 'Lihat benefit', ttl: 'Benefit Premium', d: 'Yang kamu dapat di setiap script premium.', ok: 'Mengerti', it: [
+      'Full Effect & Sound Kualitas Premium',
+      'Perbaikan SFX Replay & Enemy',
+      'Berbagi Background / Splash Art',
+      'Voice Hero Mendukung Semua Bahasa',
+      'File Langsung (Download Tanpa Iklan)',
+      'Akses Update Terbaru' ] },
+    { sub: 'See benefits', ttl: 'Premium Benefits', d: 'What you get with every premium script.', ok: 'Got it', it: [
+      'Full Effect & Sound Premium Quality',
+      'Fix SFX Replay & Enemy',
+      'Share Background / Splash Art',
+      'Voice Hero Support All Languages',
+      'Direct File (No ads Download)',
+      'Get Access to the Latest Updates' ] }
+  ];
   var cur = { name: '', idr: 0, eur: 0, i: 0, trigger: null };
-  var closeTimer = null, zoomTimer = null;
+  var closeTimer = null, zoomTimer = null, benTimer = null;
   function el(id){ return document.getElementById(id); }
   function fmtIdr(n){ return 'Rp ' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function fmtEur(n){ n = Number(n) || 0; return '\u20AC' + (n % 1 === 0 ? String(n) : n.toFixed(2)); }
@@ -171,6 +239,7 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     el('hz-pm-s1').textContent = fmtEur(cur.eur);
     el('hz-pm-lbl').textContent = T[i].lbl;
     el('hz-pm-cl').textContent = T[i].cl;
+    el('hz-pm-subt').textContent = TB[i].sub;
     var q = encodeURIComponent(message());
     el('hz-pm-wa').href = 'https://wa.me/' + CFG.wa + '?text=' + q;
     el('hz-pm-tg').href = 'https://t.me/' + CFG.tg + '?text=' + q;
@@ -196,6 +265,27 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
       zoomTimer = setTimeout(function(){ z.style.display = 'none'; }, 180);
     }
   };
+  function renderBen(){
+    var t = TB[cur.i], k;
+    el('hz-pb-overlay').setAttribute('lang', cur.i === 0 ? 'id' : 'en');
+    el('hz-pb-title').textContent = t.ttl;
+    el('hz-pb-sub').textContent = t.d;
+    el('hz-pb-ok').textContent = t.ok;
+    for(k = 0; k < t.it.length; k++) el('hz-pb-t' + k).textContent = t.it[k];
+  }
+  window.hzPmBen = function(on, noFocus){
+    var ov = el('hz-pb-overlay'); if(!ov) return;
+    clearTimeout(benTimer);
+    if(on){
+      renderBen();
+      ov.style.display = 'flex'; void ov.offsetWidth; ov.classList.add('open');
+      setTimeout(function(){ var c = el('hz-pb-close'); if(c) c.focus(); }, 60);
+    } else if(ov.classList.contains('open')){
+      ov.classList.remove('open');
+      benTimer = setTimeout(function(){ ov.style.display = 'none'; }, 180);
+      if(!noFocus){ var s = el('hz-pm-strip'); if(s) try { s.focus(); } catch(x){} }
+    }
+  };
   window.hzPremOpen = function(btn){
     var ov = el('hz-pm-overlay'); if(!ov) return;
     clearTimeout(closeTimer);
@@ -214,6 +304,7 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
   window.hzPremClose = function(e){
     var ov = el('hz-pm-overlay'); if(!ov || !ov.classList.contains('open')) return;
     hzPmZoom(false);
+    hzPmBen(false, true);
     ov.classList.remove('open');
     closeTimer = setTimeout(function(){ ov.style.display = 'none'; }, 180);
     if(cur.trigger && cur.trigger.focus) try { cur.trigger.focus(); } catch(x){}
@@ -222,6 +313,8 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     if(e.key !== 'Escape') return;
     var z = el('hz-pm-zoom');
     if(z && z.classList.contains('open')){ hzPmZoom(false); return; }
+    var bo = el('hz-pb-overlay');
+    if(bo && bo.classList.contains('open')){ hzPmBen(false); return; }
     var ov = el('hz-pm-overlay'); if(ov && ov.classList.contains('open')) hzPremClose();
   });
 })();
