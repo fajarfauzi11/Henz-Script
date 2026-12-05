@@ -1,0 +1,37 @@
+# Cloudflare Pages: pengganti aturan "headers" di vercel.json (Pages TIDAK membaca vercel.json).
+# build.js menyalin berkas ini apa adanya ke dist/_headers. Maksimal 100 aturan, dan _headers TIDAK bisa mencocokkan query string.
+# Tanpa aturan, Pages memakai "Cache-Control: public, max-age=0, must-revalidate" (selalu dicek ulang ke server).
+#
+# Aset berhash: HTML selalu merujuk ke ?v=<hash isi>, jadi URL berganti sendiri saat isinya berubah -> aman di-cache setahun.
+# Sama seperti vercel.json, aturan ini berlaku per path (tanpa melihat ?v=).
+/css/style.css
+  Cache-Control: public, max-age=31536000, immutable
+/js/app.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/main.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/card-template.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# Berkas data yang jarang berganti: semua pemanggil memakai ?v=<hash> (atau ?t=<waktu> dari tool) sehingga URL selalu unik per isi.
+# /js/posts.json SENGAJA tidak diberi aturan: berkas ini yang paling sering berganti, jadi tetap dicek ulang tiap kali
+# (di Vercel, tanpa ?v= pun dulu no-store; _headers tidak bisa membedakan ada/tidaknya ?v=).
+/js/heroes.json
+  Cache-Control: public, max-age=31536000, immutable
+/js/hero-popular.json
+  Cache-Control: public, max-age=31536000, immutable
+/js/categories.json
+  Cache-Control: public, max-age=31536000, immutable
+
+# Service worker dan manifest PWA.
+/sw.js
+  Cache-Control: public, max-age=3600
+  Service-Worker-Allowed: /
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Sitemap dan stylesheet-nya (sama dengan vercel.json): tipe XML eksplisit + charset, supaya browser dan crawler membacanya benar.
+/*.xml
+  Content-Type: application/xml; charset=utf-8
+/*.xsl
+  Content-Type: application/xslt+xml; charset=utf-8

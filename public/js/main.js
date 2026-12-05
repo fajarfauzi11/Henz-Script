@@ -380,7 +380,7 @@ function hzFetchViewsAll(){
     /* Beranda dan pencarian: angka dari snapshot saat build ditanam di HTML (window.HZ_VIEWS, bentuk sama dengan respons ?all=1) -> TANPA request. */
     if(window.HZ_VIEWS&&typeof window.HZ_VIEWS==='object'){hzViewsAllPromise=Promise.resolve(window.HZ_VIEWS);return hzViewsAllPromise;}
     /* Mode hemat (window.HZ_SAVER, lihat build.js): TIDAK ada request /api/view sama sekali. Tanpa snapshot, angka tetap "-". */
-    if(window.HZ_SAVER){hzViewsAllPromise=Promise.reject(new Error('saver'));hzViewsAllPromise.catch(function(){});return hzViewsAllPromise;}
+    if(window.HZ_SAVER||window.HZ_NOAPI){hzViewsAllPromise=Promise.reject(new Error('saver'));hzViewsAllPromise.catch(function(){});return hzViewsAllPromise;}
     hzViewsAllPromise=fetch('/api/view?all=1')
       .then(function(r){if(!r.ok)throw new Error('view api error');return r.json();})
       .then(function(d){if(!d||d.all!==true||!d.views||typeof d.views!=='object')throw new Error('view api format');return d.views;});
@@ -394,7 +394,7 @@ function hzGetViews(items){
     items.forEach(function(it){var v=all[hzViewKey(it.id,it.slug)];if(v!==undefined)out[it.id]=v;});
     return out;
   }).catch(function(){
-    if(window.HZ_SAVER)throw new Error('saver'); /* mode hemat: tanpa jalur cadangan ?items= */
+    if(window.HZ_SAVER||window.HZ_NOAPI)throw new Error('saver'); /* mode hemat / mode Cloudflare (HZ_NOAPI, tanpa /api/*): tanpa jalur cadangan ?items= */
     var q=items.map(function(it){return it.id+':'+(it.slug||'');});
     return fetch('/api/view?items='+encodeURIComponent(q.join(',')))
       .then(function(r){if(!r.ok)throw new Error('view api error');return r.json();})
@@ -430,7 +430,7 @@ if(!document.getElementById('hz-swiper-latest')){
 /* Mode hemat: id+slug post sudah ditanam di HTML (window.HZ_POST) jadi posts.json TIDAK diunduh di halaman post. View dicatat lewat
    endpoint Cloudflare Worker (window.HZ_VIEW_EP, bukan Vercel); bila endpoint tidak diset, view tidak dicatat. Permintaan memakai
    Content-Type text/plain supaya tidak ada preflight OPTIONS. */
-if(document.body.classList.contains('page-post')&&window.HZ_SAVER){
+if(document.body.classList.contains('page-post')&&(window.HZ_SAVER||window.HZ_VIEW_EP)){ /* HZ_VIEW_EP tanpa HZ_SAVER = mode Cloudflare (docs/mode-cloudflare.md): jalur Worker yang sama */
   (function(){
     var p=window.HZ_POST,ep=window.HZ_VIEW_EP;
     if(!p||!p.id||!ep)return;
@@ -441,7 +441,7 @@ if(document.body.classList.contains('page-post')&&window.HZ_SAVER){
         .then(function(r){if(r&&r.ok){try{sessionStorage.setItem(flagKey,'1');}catch(e){}}}).catch(function(){});
     }catch(e){}
   })();
-}else if(document.body.classList.contains('page-post')){
+}else if(document.body.classList.contains('page-post')&&!window.HZ_NOAPI){
   hzFetchPosts(function(posts){
     var path=window.location.pathname.replace(/\/+$/,'');
     var current=posts.filter(function(p){return (p.url||'').replace(/\/+$/,'')===path;})[0];

@@ -37,6 +37,14 @@ const SAVER = process.env.HZ_SAVER === '1';
 const SAVER_VIEW_EP = (function () { const v = String(process.env.HZ_VIEW_ENDPOINT || '').trim(); return /^https:\/\/[^\s"'<>\\]+$/.test(v) ? v : ''; })();
 const LOW_VALUE_BOTS = ['meta-webindexer', 'PetalBot', 'AhrefsBot', 'Amazonbot', 'GPTBot']; // ditutup di robots.txt hanya saat mode hemat
 const ASSET_CDN = SAVER; // CSS+JS dari jsDelivr hanya di mode hemat (bisa dipisah ke flag sendiri bila nanti dijadikan permanen)
+/* MODE CLOUDFLARE (HZ_CF=1, untuk Cloudflare Pages; lihat docs/mode-cloudflare.md). Di Cloudflare, request aset statis gratis dan tanpa batas,
+   jadi pembatasan mode hemat tidak lagi perlu: CSS/JS/data disajikan dari Pages sendiri (bukan jsDelivr), manifest PWA dan service worker
+   kembali, robots.txt tanpa blokir bot. Karena berkas api/* (fungsi Vercel) belum ada di Cloudflare, halaman memuat window.HZ_NOAPI=1:
+   TIDAK ada request /api/*, notifikasi dijeda, dan view dicatat lewat Worker (window.HZ_VIEW_EP dari HZ_VIEW_ENDPOINT, aktif juga di sini).
+   HZ_SAVER=1 menang bila keduanya diisi (jalan mundur yang aman). HZ_BLOCK_BOTS=1 mempertahankan blokir bot rendah-nilai di robots.txt. */
+const CF = !SAVER && process.env.HZ_CF === '1';
+const BLOCK_BOTS = SAVER || process.env.HZ_BLOCK_BOTS === '1';
+if (CF && !SAVER_VIEW_EP) console.warn('Peringatan: HZ_CF=1 tanpa HZ_VIEW_ENDPOINT yang valid, jadi view TIDAK dicatat sama sekali.');
 const ASSET_CDN_REPO = 'fajarfauzi11/Henz-Script';
 /* Tag git yang membawa berkas aset di repo (dibuat workflow .github/workflows/cdn-assets.yml): 'a<hash css>-<hash js>'. Nama tag dan nama
    berkas ditentukan oleh ISI berkas, jadi build dan workflow selalu sepakat tanpa saling menunggu. */
@@ -74,7 +82,7 @@ function injectCacheBust(html) {
   /* window.HZ_DV (hash tiap berkas data) disuntik tepat sebelum <script src="/js/app.js">, supaya terbaca oleh window.hzDataUrl. */
   const baked = VIEWS.ok && html.indexOf('data-view-id') !== -1; // angka view sudah dicetak ke halaman ini (klien tidak perlu /api/view)
   const wantViews = VIEWS.ok && (html.indexOf('id="hz-swiper-latest"') !== -1 || html.indexOf('id="hz-search-heading"') !== -1); // beranda dan pencarian
-  const saverVars = SAVER ? 'window.HZ_SAVER=1;' + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') + (ASSET_CDN ? 'window.HZ_DC=' + JSON.stringify(assetDataBase()) + ';' : '') : '';
+  const saverVars = SAVER ? 'window.HZ_SAVER=1;' + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') + (ASSET_CDN ? 'window.HZ_DC=' + JSON.stringify(assetDataBase()) + ';' : '') : CF ? 'window.HZ_NOAPI=1;' + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') : '';
   const dv = '<script>window.HZ_DV=' + JSON.stringify(ASSET_V.data) + ';' + (baked ? 'window.HZ_VB=1;' : '') + (wantViews ? 'window.HZ_VIEWS=' + clientViewsJson() + ';' : '') + saverVars + '</script>';
   if (ASSET_CDN) {
     /* Mode hemat: CSS + JS dari jsDelivr. Kalau gagal dimuat (jaringan/blokir/404), otomatis jatuh ke salinan Vercel yang sama persis.
@@ -1506,7 +1514,7 @@ function generateSitemapAndRobots() {
 
   /* Mode hemat: crawler bernilai rendah (bukan mesin pencari yang mengirim pengunjung) ditutup total. Hanya yang patuh robots.txt yang
      berhenti; dampaknya kecil (sekitar 1% request), tetapi tanpa risiko SEO. Googlebot, Bingbot, OAI-SearchBot, dll. TIDAK disentuh. */
-  const botBlocks = SAVER ? LOW_VALUE_BOTS.map((b) => 'User-agent: ' + b + '\nDisallow: /\n\n').join('') : '';
+  const botBlocks = BLOCK_BOTS ? LOW_VALUE_BOTS.map((b) => 'User-agent: ' + b + '\nDisallow: /\n\n').join('') : '';
   const robots = 'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /search\n\n' + botBlocks + 'Sitemap: ' + BASE_URL + '/sitemap_index.xml\n';
   fs.writeFileSync(path.join(OUT_DIR, 'robots.txt'), robots, 'utf8');
   console.log('built: robots.txt');
@@ -1517,7 +1525,7 @@ generateSitemapAndRobots();
 /* Mode hemat: halaman post memuat id+slug dirinya sendiri (window.HZ_POST) supaya pencatatan view tidak perlu mengunduh posts.json.
    Dicocokkan lewat URL halaman ke posts.json; post draf (tidak ada di posts.json) tidak diberi HZ_POST, jadi tidak pernah dicatat. */
 function injectSaverPostIds() {
-  if (!SAVER) return;
+  if (!SAVER && !CF) return; // mode hemat dan mode Cloudflare: pencatatan view lewat Worker butuh id+slug di HTML
   const idx = JSON.parse(fs.readFileSync(path.join(SRC_DIR, 'js', 'posts.json'), 'utf8'));
   const norm = (u) => String(u || '').split('?')[0].split('#')[0].replace(/\.html$/i, '').replace(/\/+$/, '');
   const byUrl = {};
@@ -1535,7 +1543,7 @@ function injectSaverPostIds() {
     fs.writeFileSync(file, html.replace('window.HZ_DV=', tag + 'window.HZ_DV='), 'utf8');
     n++;
   });
-  console.log('mode hemat: HZ_POST ditanam di ' + n + ' halaman post');
+  console.log((SAVER ? 'mode hemat' : 'mode Cloudflare') + ': HZ_POST ditanam di ' + n + ' halaman post');
 }
 injectSaverPostIds();
 
@@ -1582,7 +1590,7 @@ function verifyDist() {
   if (fs.existsSync(robotsOut)) {
     const rb = fs.readFileSync(robotsOut, 'utf8');
     need(rb.indexOf('Disallow: /search\n') !== -1 && rb.indexOf('Sitemap: ') !== -1, 'robots.txt: Disallow /search / Sitemap hilang');
-    LOW_VALUE_BOTS.forEach((b) => need((rb.indexOf('User-agent: ' + b + '\nDisallow: /\n') !== -1) === SAVER, 'robots.txt: blokir ' + b + ' tidak sesuai mode'));
+    LOW_VALUE_BOTS.forEach((b) => need((rb.indexOf('User-agent: ' + b + '\nDisallow: /\n') !== -1) === BLOCK_BOTS, 'robots.txt: blokir ' + b + ' tidak sesuai mode'));
     ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'Applebot', 'DuckDuckBot'].forEach((b) => need(rb.toLowerCase().indexOf('user-agent: ' + b.toLowerCase()) === -1, 'robots.txt: ' + b + ' tidak boleh diblokir'));
   }
   /* sw.js: mode hemat = kill-switch, mode normal = service worker biasa. Tidak boleh tertukar. */
@@ -1591,6 +1599,14 @@ function verifyDist() {
     const swTxt = fs.readFileSync(swOut, 'utf8');
     need(SAVER ? swTxt.indexOf('hz-kill-sw') !== -1 && swTxt.indexOf("addEventListener('fetch'") === -1 : swTxt.indexOf('hz-kill-sw') === -1, 'sw.js tidak sesuai mode (' + (SAVER ? 'hemat' : 'normal') + ')');
   }
+  /* _headers (Cloudflare Pages, pengganti header vercel.json): wajib ada di mode Cloudflare, LF murni (CR merusak nilai header), maksimal 100 aturan
+     (batas Pages). Vercel mengabaikan berkas ini. */
+  const hdrOut = path.join(OUT_DIR, '_headers');
+  if (fs.existsSync(hdrOut)) {
+    const ht = fs.readFileSync(hdrOut, 'utf8');
+    need(ht.indexOf('\r') === -1, '_headers: mengandung CR (harus LF murni)');
+    need(ht.split('\n').filter((l) => l.length && !/^\s/.test(l) && l.charAt(0) !== '#').length <= 100, '_headers: lebih dari 100 aturan (batas Cloudflare Pages)');
+  } else need(!CF, '_headers tidak ada di dist (wajib di mode Cloudflare)');
   ['js/app.js', 'sw.js', 'manifest.webmanifest', 'sitemap_index.xml'].forEach((f) => {
     const p = path.join(OUT_DIR, f);
     need(fs.existsSync(p) && fs.statSync(p).size > 500, 'dist/' + f + ' tidak ada atau terlalu kecil');
@@ -1617,6 +1633,16 @@ function verifyDist() {
       if (html.indexOf('window.HZ_DV=') !== -1) need(html.indexOf('window.HZ_SAVER=1;') !== -1, rel + ': window.HZ_SAVER=1 tidak ada di mode hemat');
       need(!/<link\b[^>]*rel=["']manifest["']/i.test(html), rel + ': <link rel=manifest> masih ada di mode hemat');
       if (html.indexOf('window.HZ_DV=') !== -1) need(html.indexOf('window.HZ_DC=' + JSON.stringify(assetDataBase()) + ';') !== -1, rel + ': window.HZ_DC (tag data jsDelivr) tidak sesuai di mode hemat');
+      const mp = /window\.HZ_POST=(\{[^;]*\});/.exec(html);
+      if (mp) { try { const o = JSON.parse(mp[1]); need(Number.isInteger(o.id) && /^[a-zA-Z0-9_-]{1,80}$/.test(o.slug), rel + ': window.HZ_POST tidak valid'); } catch (e) { problems.push(rel + ': window.HZ_POST bukan JSON valid'); } }
+    } else if (CF) {
+      /* Mode Cloudflare: aset/data dari Pages (tanpa jejak jsDelivr/HZ_SAVER), manifest ada, dan HZ_NOAPI wajib di tiap halaman ber-app.js. */
+      if (html.indexOf('window.HZ_DV=') !== -1) {
+        need(html.indexOf('window.HZ_NOAPI=1;') !== -1, rel + ': window.HZ_NOAPI=1 tidak ada di mode Cloudflare');
+        need(/<link\b[^>]*rel=["']manifest["']/i.test(html), rel + ': <link rel=manifest> hilang di mode Cloudflare');
+      }
+      need(html.indexOf('HZ_SAVER') === -1 && html.indexOf('HZ_DC') === -1 && html.indexOf('cdn.jsdelivr.net/gh/' + ASSET_CDN_REPO + '@a') === -1 && html.indexOf('cdn.jsdelivr.net/gh/' + ASSET_CDN_REPO + '@d') === -1, rel + ': ada jejak mode hemat di mode Cloudflare');
+      need(html.indexOf('HZ_VIEW_EP') === -1 || (SAVER_VIEW_EP !== '' && html.indexOf('window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';') !== -1), rel + ': window.HZ_VIEW_EP tidak sesuai HZ_VIEW_ENDPOINT');
       const mp = /window\.HZ_POST=(\{[^;]*\});/.exec(html);
       if (mp) { try { const o = JSON.parse(mp[1]); need(Number.isInteger(o.id) && /^[a-zA-Z0-9_-]{1,80}$/.test(o.slug), rel + ': window.HZ_POST tidak valid'); } catch (e) { problems.push(rel + ': window.HZ_POST bukan JSON valid'); } }
     } else {

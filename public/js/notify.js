@@ -72,7 +72,7 @@
 
   /* Status: unsupported | ios-install | denied | ready | on */
   function getState(){
-    if(window.HZ_SAVER) return 'saver'; // mode hemat: service worker dilepas, notifikasi dijeda (data langganan di localStorage tetap utuh)
+    if(window.HZ_SAVER || window.HZ_NOAPI) return 'saver'; // mode hemat: service worker dilepas, notifikasi dijeda (data langganan di localStorage tetap utuh); HZ_NOAPI (mode Cloudflare): /api/push-subscribe belum tersedia, notifikasi juga dijeda
     if(isIOS() && !isStandalone()) return 'ios-install';
     if(!hasPushApi()) return 'unsupported';
     var perm = Notification.permission;
@@ -231,7 +231,7 @@
     var disableBtn = document.getElementById('hz-nt-disable');
     var msgEl = document.getElementById('hz-nt-msg');
     var inappEl = document.getElementById('hz-nt-inapp');
-    if(window.HZ_SAVER && !document.getElementById('hz-nt-saver')){ // blok status "dijeda" (dibuat lewat JS: HTML dua mode tetap sama)
+    if((window.HZ_SAVER || window.HZ_NOAPI) && !document.getElementById('hz-nt-saver')){ // blok status "dijeda" (dibuat lewat JS: HTML dua mode tetap sama)
       var svBlock = document.createElement('div');
       svBlock.className = 'hz-nt-st';
       svBlock.id = 'hz-nt-saver';
@@ -242,7 +242,7 @@
       svH.textContent = 'Notifikasi dijeda sementara';
       var svP = document.createElement('p');
       svP.className = 'hz-nt-p';
-      svP.textContent = 'Fitur notifikasi dimatikan sementara untuk menghemat kuota situs. Notifikasi akan aktif kembali otomatis dan pengaturanmu tetap tersimpan.';
+      svP.textContent = window.HZ_SAVER ? 'Fitur notifikasi dimatikan sementara untuk menghemat kuota situs. Notifikasi akan aktif kembali otomatis dan pengaturanmu tetap tersimpan.' : 'Fitur notifikasi dijeda sementara karena situs sedang dipindahkan ke server baru. Notifikasi akan aktif kembali otomatis dan pengaturanmu tetap tersimpan.';
       svBlock.appendChild(svH);
       svBlock.appendChild(svP);
       paneInfo.appendChild(svBlock);
