@@ -1,10 +1,11 @@
 {
   "namehero": "Paquito Street Fighter 1",
-  "herolink": "",
+  "herolink": "Paquito",
   "urlthumbnail": "https://i.ibb.co/1ftQgwHd/paquitostreetfighter1.webp",
   "kategoriskin": "Street Fighter 1",
-  "keywords": "",
-  "datepost": "Update 25 Juni 2026",
+  "keywords": "Paquito Ryu Outfit 1",
+  "badge": "fix size",
+  "datepost": "Update 04 Dec 2026",
   "authorname": "Henz MLBB",
   "longstory": "Kekuatan Abyss terus berkembang dan membawa kehancuran ke seluruh Land of Dawn, terutama di perbatasan selatan Kekaisaran Moniyan. Wilayah itu berubah menjadi tanah tandus yang dipenuhi konflik, sementara penduduk yang tersisa saling berebut sumber daya untuk bertahan hidup. Di tengah kekacauan tersebut, muncul seorang petarung misterius dengan bekas luka di punggung dan tinju sekuat baja. Ia menumpas para penjahat dan membela rakyat yang tertindas, hingga dikenal dengan julukan \"Heavenly Fist\". Namanya adalah Paquito.\n\nPaquito lahir di sebuah desa kecil di Moniyan dan sejak kecil bercita-cita menjadi petarung terkuat di dunia. Ia berlatih tanpa henti hingga suatu hari seorang pria pendiam melihat potensinya dan menjadikannya murid. Di bawah bimbingan sang guru, kemampuan Paquito berkembang pesat. Namun sebelum pergi, gurunya meninggalkan sebuah ajaran yang belum bisa ia pahami: puncak sejati dari bertarung bukanlah tentang menyerang atau menghancurkan.\n\nBertahun-tahun kemudian, Paquito meninggalkan desanya untuk mencari lawan-lawan kuat sekaligus memahami makna ajaran tersebut. Dalam perjalanannya, ia melawan berbagai kejahatan dan ketidakadilan yang ditemuinya, membuat namanya semakin dikenal di seluruh negeri. Namun pada saat yang sama, seorang tokoh misterius bernama Domineer mulai menyebarkan teror, menjarah wilayah-wilayah yang lemah, dan memperparah penderitaan rakyat.\n\nSaat berusaha menghentikan Domineer, Paquito menemukan kenyataan yang mengejutkan: sosok itu ternyata adalah gurunya sendiri. Pria yang dahulu mengajarinya kini telah berubah menjadi penguasa yang kejam setelah kehilangan keyakinannya terhadap dunia. Meski harus menghadapi orang yang paling dihormatinya, Paquito memilih untuk membela keadilan. Pertarungan besar pun terjadi, dan sang guru berhasil mendesaknya hingga berada di ambang kematian.\n\nDi saat kritis itu, Paquito akhirnya memahami ajaran yang selama ini ia cari. Ia menyadari bahwa hakikat sejati dari bertarung bukanlah untuk menyerang atau menghancurkan, melainkan untuk melindungi harapan. Dengan pemahaman tersebut, ia berhasil mengalahkan Domineer dan mengakhiri kekuasaannya. Setelah kedamaian kembali terwujud, Paquito melanjutkan perjalanannya, bertekad menggunakan kedua tinjunya untuk melindungi harapan dan impian siapa pun yang membutuhkan pertolongannya.",
   "dualTabNames": {
@@ -173,57 +174,69 @@
       {
         "name": "Default",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/3/35/Hero1031-icon.png",
-        "link": "https://sfile.co/qKqwJlzmxe9"
+        "link": "https://sfile.co/pmeEZveN1Zm",
+        "fixSfx": true
       },
       {
         "name": "Default + Logo",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/3/35/Hero1031-icon.png",
-        "link": ""
+        "link": "https://sfile.co/LXUc6XrwSsL",
+        "fixSfx": true
       },
       {
         "name": "Basic",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/4/48/Hero1032-icon.png",
-        "link": "https://sfile.co/YV2FBNr1fDH"
+        "link": "https://sfile.co/yCQh1vSwFlU",
+        "fixSfx": true
       },
       {
         "name": "Basic + Logo",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/4/48/Hero1032-icon.png",
-        "link": ""
+        "link": "https://sfile.co/8ehvmPvFw8W",
+        "fixSfx": true
       },
       {
-        "name": "Manny Packqiao",
+        "name": "Manny Pacquiao",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/5/5c/Hero1033-icon.png",
-        "link": "https://sfile.co/AeujYczC7P0"
+        "link": "https://sfile.co/4YSbFVrK4bZ"
       },
       {
-        "name": "Special",
+        "name": "Special Boxer",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/5/54/Hero1034-icon.png",
-        "link": ""
+        "link": "https://sfile.co/94bfjDS7EAM",
+        "fixSfx": true
       },
       {
         "name": "Starlight",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/8/84/Hero1035-icon.png",
-        "link": "https://sfile.co/uyi9aj2Wyaf"
+        "link": "https://sfile.co/9v2QRHCKqRF",
+        "fixSfx": true
       },
       {
-        "name": "Special MPL",
+        "name": "Special Light",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/7/7f/Hero1036-icon.png",
-        "link": ""
+        "link": "https://sfile.co/hAb9ll5XrzL",
+        "fixSfx": true
       },
       {
         "name": "Collector",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/1/18/Hero1037-icon.png",
-        "link": "https://sfile.co/f2qE2FxZpJn"
+        "link": "https://sfile.co/jCeQkmKoBaa"
       },
       {
         "name": "KOF",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/a/ac/Hero1038-icon.png",
-        "link": "https://sfile.co/7uH6zUimLGZ"
+        "link": "https://sfile.co/jKL0iA39sjT"
       },
       {
         "name": "FMVP",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/3/32/Hero1039-icon.png",
-        "link": "https://sfile.co/7AQtGsGYkMB"
+        "link": "https://sfile.co/kbxfODIKfuP"
+      },
+      {
+        "name": "Epic",
+        "url": "https://i.ibb.co/qv5Q4yZ/035dc5c318ee.png",
+        "link": "https://sfile.co/wJ0LFeUlGrn"
       }
     ],
     "rowsTab2": []
