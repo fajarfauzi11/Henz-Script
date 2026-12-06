@@ -1941,9 +1941,15 @@
     "url": "/post/paquito-street-fighter-1",
     "thumb": "https://i.ibb.co/1ftQgwHd/paquitostreetfighter1.webp",
     "cat": "Street Fighter 1",
-    "date": "25 Juni 2026",
+    "date": "04 Dec 2026",
     "author": "Henz",
-    "hero": ""
+    "hero": "Paquito",
+    "keywords": "Paquito Ryu Outfit 1",
+    "badge": "fix size",
+    "upd": {
+      "t": 1796573698811,
+      "n": "Fix Size, SFX Replay"
+    }
   },
   {
     "id": 1,
