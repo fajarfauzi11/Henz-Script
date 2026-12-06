@@ -1,9 +1,12 @@
-# Kirim notifikasi push saat ada script baru.
+# Kirim notifikasi push + pengumuman (Discord, Telegram, dan DM admin untuk WhatsApp) saat ada script baru.
 # Dipicu setiap push ke main yang menyentuh public/js/posts.json (atau manual lewat tombol "Run workflow").
-# Langkah: tunggu sampai situs live (Vercel) sudah memuat id post terbaru, lalu panggil /api/push-notify.
-# Endpoint itu sendiri yang memutuskan ada/tidaknya post baru (membandingkan dengan push:last_notified_id di Redis),
-# jadi push yang tidak menambah post tidak mengirim apa pun.
-# Butuh secret repo: PUSH_ADMIN_SECRET (nilainya sama dengan environment variable di Vercel).
+# Sejak migrasi ke Cloudflare Pages, pengiriman dijalankan LANGSUNG di sini (Node: scripts/push-notify-run.js memanggil api/push-notify.js),
+# bukan lewat endpoint /api/push-notify (fungsi Vercel yang tidak ada di Cloudflare).
+# Langkah: tunggu sampai situs live sudah memuat id post terbaru, lalu jalankan skrip. Skrip yang memutuskan ada/tidaknya post baru
+# (membandingkan dengan push:last_notified_id di Redis), jadi push yang tidak menambah post tidak mengirim apa pun.
+# Secret repo (Settings > Secrets and variables > Actions): wajib KV_REST_API_URL, KV_REST_API_TOKEN, FIREBASE_SERVICE_ACCOUNT;
+# opsional DISCORD_WEBHOOK_URL, DISCORD_PING_ROLE_ID, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_THREAD_ID, TELEGRAM_ADMIN_CHAT_ID.
+# PUSH_ADMIN_SECRET tidak lagi dipakai. Panduan pertama kali dan pemecahan masalah: docs/push-notify-actions.md.
 name: Notifikasi script baru
 
 on:
@@ -14,11 +17,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'normal = kirim bila ada post baru | dry = hanya cek | test = notifikasi uji | testping = uji Discord dengan ping role'
+        description: 'normal = kirim bila ada post baru | dry = hanya cek | test = notifikasi uji | testping = uji Discord dengan ping role | baseline = catat id terbaru sebagai patokan tanpa mengirim'
         required: false
         default: 'normal'
         type: choice
-        options: [normal, dry, test, testping]
+        options: [normal, dry, test, testping, baseline]
 
 concurrency:
   group: push-notify
@@ -52,21 +55,24 @@ jobs:
           echo "Situs live belum memuat id $want setelah ~13 menit. Hentikan agar tidak mengirim notifikasi sebelum halamannya ada."
           exit 1
 
-      - name: Panggil /api/push-notify
+      - name: Pasang Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pasang dependensi
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Kirim notifikasi (scripts/push-notify-run.js)
         env:
-          PUSH_ADMIN_SECRET: ${{ secrets.PUSH_ADMIN_SECRET }}
           MODE: ${{ inputs.mode || 'normal' }}
-        run: |
-          set -u
-          if [ -z "${PUSH_ADMIN_SECRET:-}" ]; then echo "Secret PUSH_ADMIN_SECRET belum diatur di repo."; exit 1; fi
-          case "$MODE" in
-            dry)  payload='{"dry":true}' ;;
-            test) payload='{"test":true}' ;;
-            testping) payload='{"test":true,"ping":true}' ;;
-            *)    payload='{}' ;;
-          esac
-          curl -sS --fail-with-body --max-time 60 -X POST "$SITE/api/push-notify" \
-            -H "Authorization: Bearer $PUSH_ADMIN_SECRET" \
-            -H 'Content-Type: application/json' \
-            -d "$payload"
-          echo
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_PING_ROLE_ID: ${{ secrets.DISCORD_PING_ROLE_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+        run: node scripts/push-notify-run.js
