@@ -4,7 +4,7 @@
   "urlthumbnail": "https://i.ibb.co/N2vTrMyd/hayabusa-exorcist.webp",
   "kategoriskin": "Exorcists",
   "keywords": "",
-  "datepost": "Update 8 Nov 2026",
+  "datepost": "Update 8 Dec 2026",
   "authorname": "Henz MLBB",
   "longstory": "Hayabusa adalah pewaris kedua Shadow Sect di Cadia Riverlands yang sejak kecil sangat mengagumi kakaknya. Baginya, sang kakak bagaikan bulan yang menerangi jalan hidupnya dan menjadi teladan dalam memahami nindo, terutama keinginannya untuk mengakhiri perseteruan antara Shadow Sect dan Scarlet Sect. Demi menjaga keseimbangan kedua sekte, Hayabusa rela menjadi sandera politik dan dibesarkan di Scarlet Sect.\n\nSelama berada di sana, Hayabusa menjalani berbagai latihan dan mengembangkan teknik Shadow Shuriken dengan menggabungkan senjata ninja dan ninjutsu. Ia juga bertemu Hanabi, pewaris Scarlet Sect yang terus menantangnya dalam berbagai pertarungan. Meski sering bertarung, keduanya perlahan membangun hubungan yang kuat. Hayabusa sendiri tetap berlatih demi mewujudkan cita-cita kakaknya dan percaya bahwa Shadow Sect dan Scarlet Sect seharusnya saling melengkapi, bukan terus bersaing.\n\nNamun, kedamaian tersebut runtuh ketika Hanzo mencuri senjata terlarang Ame no Habakiri dari tempat penyegelan. Dalam kejadian itu, kakak Hayabusa menghilang tanpa jejak. Kedua sekte kemudian mengirim para ninja terbaik untuk memburu Hanzo dan merebut kembali senjata tersebut. Hayabusa dan Hanabi pun ikut dalam pengejaran.\n\nDi tengah pencarian, Hayabusa menemukan Hanabi dalam keadaan terluka, sementara para ninja dari kedua sekte telah dikalahkan. Tiba-tiba, sosok yang sangat ia kenal muncul di hadapannya, kakaknya sendiri, tetapi dengan aura penuh kebencian dan niat membunuh. Hayabusa mencoba memanggilnya, namun sosok tersebut terus menyerang tanpa mengenalinya.\n\nDalam keadaan hampir kehilangan harapan, Hayabusa teringat pada perkataan dan tekad Hanabi yang ingin melampauinya. Ingatan tersebut membangkitkan kembali semangatnya. Ia menggunakan Quad Shadow untuk menahan lawannya dan berhasil menghancurkan ilusi yang diciptakan Ame no Habakiri.\n\nHayabusa akhirnya menyadari bahwa sosok kakaknya hanyalah ilusi yang digunakan untuk mengeksploitasi kelemahannya. Meski Ame no Habakiri masih menjadi ancaman besar dan nasib kakaknya belum diketahui, Hayabusa memilih untuk terus maju bersama Hanabi dan sekutunya.\n\nTanpa kakaknya sebagai cahaya yang selama ini membimbingnya, Hayabusa kini harus menemukan jalannya sendiri. Sebab, bahkan tanpa cahaya bulan, seorang bayangan tetap harus mampu menentukan arah langkahnya.",
   "dualTabNames": {
@@ -173,32 +173,38 @@
       {
         "name": "Default",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/c/cb/Hero211-icon.png",
-        "link": "https://sfile.co/NCXvNQ2mjDF"
+        "link": "https://sfile.co/NCXvNQ2mjDF",
+        "fixSfx": true
       },
       {
         "name": "Default + Logo",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/c/cb/Hero211-icon.png",
-        "link": "https://sfile.co/b0IIwukBjHW"
+        "link": "https://sfile.co/b0IIwukBjHW",
+        "fixSfx": true
       },
       {
         "name": "Basic",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/8/86/Hero212-icon.png",
-        "link": "https://sfile.co/pKQPk3pwp75"
+        "link": "https://sfile.co/pKQPk3pwp75",
+        "fixSfx": true
       },
       {
         "name": "Basic + Logo",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/8/86/Hero212-icon.png",
-        "link": "https://sfile.co/UCLkvynSd9V"
+        "link": "https://sfile.co/UCLkvynSd9V",
+        "fixSfx": true
       },
       {
         "name": "Elite Future",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/0/0e/Hero213-icon.png",
-        "link": "https://sfile.co/vkR9ey1Gzi4"
+        "link": "https://sfile.co/lKFf4SXv9ml",
+        "fixSfx": true
       },
       {
         "name": "Summer",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/9/92/Hero214-icon.png",
-        "link": "https://sfile.co/i88HAvmr3BJ"
+        "link": "https://sfile.co/3qdgHAuIG0L",
+        "fixSfx": true
       },
       {
         "name": "Annual Starlight",
@@ -211,9 +217,10 @@
         "link": "https://sfile.co/u6vaR5SzeTd"
       },
       {
-        "name": "Starlight",
+        "name": "Old Starlight",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/0/03/Hero217-icon.png",
-        "link": "https://sfile.co/nmjijL1DwA1"
+        "link": "https://sfile.co/dT8x4kOnHvB",
+        "fixSfx": true
       },
       {
         "name": "11.11",
@@ -223,12 +230,18 @@
       {
         "name": "Elite Techie",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/2/2b/Hero219-icon.png",
-        "link": "https://sfile.co/ubVMVB1daO9"
+        "link": "https://sfile.co/9pu3ceoPcBX",
+        "fixSfx": true
       },
       {
         "name": "Kakashi",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/0/0b/Hero102111-icon.png",
         "link": "https://sfile.co/rRJCMt8pSSt"
+      },
+      {
+        "name": "New Starlight",
+        "url": "https://static.wikia.nocookie.net/mobile-legends/images/f/f2/Hero102112-icon.png",
+        "link": ""
       }
     ],
     "rowsTab2": []
