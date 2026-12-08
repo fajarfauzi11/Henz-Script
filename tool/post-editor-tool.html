@@ -4645,7 +4645,7 @@ return `<!DOCTYPE html>
     object-fit: cover;
     display: block;
   }
-  /* ── POPUP GERBANG DOWNLOAD (banner Adsterra + tombol jeda) ── */
+  /* ── POPUP GERBANG DOWNLOAD (banner iklan + tombol jeda) ── */
   .hz-dlgate-banner-slot {
     margin: 16px 16px 0;
     min-height: 250px;
@@ -5027,8 +5027,8 @@ return `<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- POPUP GERBANG DOWNLOAD — banner iklan Adsterra + tombol dengan jeda 3 detik.
-       ✏️ EDIT: Tempel kode banner Adsterra asli di dalam <div id="hz-dlgate-banner-slot">,
+  <!-- POPUP GERBANG DOWNLOAD — banner iklan + tombol dengan jeda 3 detik.
+       ✏️ EDIT: Tempel kode banner iklan asli di dalam <div id="hz-dlgate-banner-slot">,
        menggantikan komentar placeholder di bawah, setelah kode iklan didapat dari dashboard. -->
   <div id="hz-dlgate-overlay" class="hz-tooltip-overlay" onclick="hzDlGateClose(event)">
     <div class="hz-tooltip-box" onclick="event.stopPropagation()">
@@ -5040,8 +5040,8 @@ return `<!DOCTYPE html>
       </div>
       <hr class="hz-tooltip-hr"/>
       <div id="hz-dlgate-banner-slot" class="hz-dlgate-banner-slot">
-        <!-- PLACEHOLDER — ganti/hapus span di bawah ini dengan kode banner Adsterra asli -->
-        <span style="font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:600;color:#b7b7b7;">Slot banner Adsterra</span>
+        <!-- PLACEHOLDER — ganti/hapus span di bawah ini dengan kode banner iklan asli -->
+        <span style="font-family:'Manrope',sans-serif;font-size:11.5px;font-weight:600;color:#b7b7b7;">Slot banner iklan</span>
       </div>
       <div class="hz-dlgate-btn-wrap">
         <p class="hz-dlgate-disclaimer">*Dengan mengklik dan berinteraksi dengan iklan yang tampil, kamu membantu Henz untuk terus menyediakan script secara gratis.</p>
@@ -5326,8 +5326,8 @@ function hzCloseDlTabTooltip(e){
   setTimeout(function(){ ov.style.display = 'none'; }, 180);
 }
 
-/* ── [E7c] Popup gerbang download (Adsterra) ── */
-var HZ_DLGATE_SMARTLINK = 'https://example.com/REPLACE_WITH_ADSTERRA_SMARTLINK'; // ✏️ EDIT: ganti dengan Direct Link/SmartLink asli dari dashboard Adsterra
+/* ── [E7c] Popup gerbang download (iklan) ── */
+var HZ_DLGATE_SMARTLINK = 'https://example.com/REPLACE_WITH_SMARTLINK'; // ✏️ EDIT: ganti dengan Direct Link/SmartLink asli dari dashboard jaringan iklan
 var HZ_DLGATE_AD_COOLDOWN_MS = 10 * 60 * 1000; // jeda minimal antar pembukaan smartlink dalam sesi yang sama
 var hzDlGateUrl = '';
 var hzDlGateSrc = null; // anchor tersembunyi .hz-m2l-src (href-nya diganti skrip Move2Link di situs asli)

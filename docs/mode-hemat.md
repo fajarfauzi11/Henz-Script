@@ -1,7 +1,7 @@
 # Mode Hemat CDN
 
 Switch untuk menghemat kuota **Edge Requests** Vercel saat kuota bulanan hampir habis. Prioritas tunggal: pengunjung bisa membuka
-post, menekan link download, melewati gate Adsterra, dan sampai ke link asli. Tidak ada kode yang dihapus; saat dimatikan, situs
+post, menekan link download, melewati gate iklan, dan sampai ke link asli. Tidak ada kode yang dihapus; saat dimatikan, situs
 kembali persis seperti biasa.
 
 ## Menyalakan / mematikan
@@ -34,7 +34,7 @@ Variabel lain (hanya dipakai saat `HZ_SAVER=1`):
 | CSS dan JS | Disajikan dari jsDelivr (tag `a<hashcss>-<hashjs>`), dengan **fallback otomatis** ke salinan Vercel bila jsDelivr gagal/diblokir/404. |
 | `robots.txt` | Crawler bernilai rendah ditutup: `meta-webindexer`, `PetalBot`, `AhrefsBot`, `Amazonbot`, `GPTBot`. Googlebot, Bingbot, OAI-SearchBot, dan mesin pencari lain tidak disentuh. Hanya yang patuh robots.txt yang berhenti (dampak sekitar 1%). |
 
-Tidak berubah: halaman post, tombol download, gate Adsterra, link asli (semuanya tidak memakai request ke Vercel selain HTML post).
+Tidak berubah: halaman post, tombol download, gate iklan, link asli (semuanya tidak memakai request ke Vercel selain HTML post).
 Setelah mode hemat, **setiap jenis halaman hanya memakai 1 request ke Vercel** (HTML-nya) bagi pengunjung baru.
 
 ## Pemulihan saat mode hemat dimatikan

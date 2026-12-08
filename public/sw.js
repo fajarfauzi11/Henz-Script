@@ -5,7 +5,7 @@
    3. Aset statis satu-origin (CSS, JS, gambar, font): sajikan dari cache lalu segarkan di belakang layar.
 
    YANG SENGAJA TIDAK DISENTUH (tidak ada respondWith, browser menangani seperti biasa):
-   - semua permintaan lintas-origin: iklan Adsterra, thumbnail ImgBB, ikon Fandom, jsDelivr, Google Fonts, sfile, dll.
+   - semua permintaan lintas-origin: iklan, thumbnail ImgBB, ikon Fandom, jsDelivr, Google Fonts, sfile, dll.
      (skrip iklan tidak boleh diubah atau di-cache)
    - non-GET, permintaan Range, /api/* (penghitung tampilan), /js/posts.json dan /data/* (harus selalu segar), /_vercel/*, sitemap/xml, sw.js.
 

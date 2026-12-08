@@ -44,6 +44,14 @@ const ASSET_CDN = SAVER; // CSS+JS dari jsDelivr hanya di mode hemat (bisa dipis
    HZ_SAVER=1 menang bila keduanya diisi (jalan mundur yang aman). HZ_BLOCK_BOTS=1 mempertahankan blokir bot rendah-nilai di robots.txt. */
 const CF = !SAVER && process.env.HZ_CF === '1';
 const BLOCK_BOTS = SAVER || process.env.HZ_BLOCK_BOTS === '1';
+/* HZ_PUSH=1 (hanya di mode Cloudflare): notifikasi/lonceng aktif lewat Pages Function functions/api/push-subscribe.js (secret Pages: KV_REST_API_URL,
+   KV_REST_API_TOKEN, FIREBASE_SERVICE_ACCOUNT; lihat docs/mode-cloudflare.md). Halaman memuat window.HZ_PUSH=1. window.HZ_NOAPI tetap 1 karena /api/view
+   belum ada (view dicatat lewat Worker). Build berhenti bila Function-nya tidak ada, supaya lonceng tidak aktif tanpa endpoint. */
+const PUSH = CF && process.env.HZ_PUSH === '1';
+if (PUSH && !fs.existsSync(path.join(__dirname, 'functions', 'api', 'push-subscribe.js'))) {
+  console.error('HZ_PUSH=1 tetapi functions/api/push-subscribe.js tidak ada di repo.');
+  process.exit(1);
+}
 if (CF && !SAVER_VIEW_EP) console.warn('Peringatan: HZ_CF=1 tanpa HZ_VIEW_ENDPOINT yang valid, jadi view TIDAK dicatat sama sekali.');
 const ASSET_CDN_REPO = 'fajarfauzi11/Henz-Script';
 /* Tag git yang membawa berkas aset di repo (dibuat workflow .github/workflows/cdn-assets.yml): 'a<hash css>-<hash js>'. Nama tag dan nama
@@ -82,7 +90,7 @@ function injectCacheBust(html) {
   /* window.HZ_DV (hash tiap berkas data) disuntik tepat sebelum <script src="/js/app.js">, supaya terbaca oleh window.hzDataUrl. */
   const baked = VIEWS.ok && html.indexOf('data-view-id') !== -1; // angka view sudah dicetak ke halaman ini (klien tidak perlu /api/view)
   const wantViews = VIEWS.ok && (html.indexOf('id="hz-swiper-latest"') !== -1 || html.indexOf('id="hz-search-heading"') !== -1); // beranda dan pencarian
-  const saverVars = SAVER ? 'window.HZ_SAVER=1;' + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') + (ASSET_CDN ? 'window.HZ_DC=' + JSON.stringify(assetDataBase()) + ';' : '') : CF ? 'window.HZ_NOAPI=1;' + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') : '';
+  const saverVars = SAVER ? 'window.HZ_SAVER=1;' + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') + (ASSET_CDN ? 'window.HZ_DC=' + JSON.stringify(assetDataBase()) + ';' : '') : CF ? 'window.HZ_NOAPI=1;' + (PUSH ? 'window.HZ_PUSH=1;' : '') + (SAVER_VIEW_EP ? 'window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';' : '') : '';
   const dv = '<script>window.HZ_DV=' + JSON.stringify(ASSET_V.data) + ';' + (baked ? 'window.HZ_VB=1;' : '') + (wantViews ? 'window.HZ_VIEWS=' + clientViewsJson() + ';' : '') + saverVars + '</script>';
   if (ASSET_CDN) {
     /* Mode hemat: CSS + JS dari jsDelivr. Kalau gagal dimuat (jaringan/blokir/404), otomatis jatuh ke salinan Vercel yang sama persis.
@@ -224,7 +232,7 @@ function injectFloatingMenu(html) {
 }
 
 /* Move2Link (shortlink monetisasi) mode "Full Page Script": skrip hanya mengganti href <a> yang domainnya cocok (sfile.co) SAAT halaman dimuat.
-   Tombol Download di post memakai href="#" + data-url (gerbang Adsterra), jadi tidak tersentuh skrip. Karena itu tiap tombol dipasangi satu
+   Tombol Download di post memakai href="#" + data-url (gerbang iklan), jadi tidak tersentuh skrip. Karena itu tiap tombol dipasangi satu
    <a class="hz-m2l-src" hidden> berisi link sfile asli tepat sesudahnya; skrip menggantinya jadi shortlink, dan hzDlGateFinalOpen membaca href-nya
    saat tombol "Download File" ditekan (jika skrip gagal/diblokir, href tetap sfile asli sehingga unduhan tetap jalan).
    Skrip hanya disisipkan di halaman yang punya anchor sumber itu. Saklar cepat: env HZ_M2L=0 di Vercel (lalu Redeploy). */
@@ -1607,6 +1615,23 @@ function verifyDist() {
     need(ht.indexOf('\r') === -1, '_headers: mengandung CR (harus LF murni)');
     need(ht.split('\n').filter((l) => l.length && !/^\s/.test(l) && l.charAt(0) !== '#').length <= 100, '_headers: lebih dari 100 aturan (batas Cloudflare Pages)');
   } else need(!CF, '_headers tidak ada di dist (wajib di mode Cloudflare)');
+  /* _routes.json (Cloudflare Pages): membatasi Pages Functions hanya ke /api/*, jadi aset statis tidak pernah menghitung kuota Functions. Maksimal 100 aturan. */
+  const rtOut = path.join(OUT_DIR, '_routes.json');
+  if (fs.existsSync(rtOut)) {
+    let rtj = null;
+    try { rtj = JSON.parse(fs.readFileSync(rtOut, 'utf8')); } catch (e) { /* dicek di bawah */ }
+    need(!!rtj && rtj.version === 1 && Array.isArray(rtj.include) && Array.isArray(rtj.exclude) && rtj.include.length + rtj.exclude.length <= 100, '_routes.json tidak valid (version 1, include/exclude berupa array, maksimal 100 aturan)');
+  }
+  /* Permintaan tim jaringan iklan: nama jaringan iklan tidak boleh disebut di situs. Kode iklan (atOptions, skrip, smartlink) tidak memuat nama itu, jadi cukup
+     memindai semua berkas teks di dist/ (komentar HTML/JS/CSS, teks halaman legal, data JSON, sitemap). Awalan huruf dicek supaya kata biasa yang kebetulan memuat rangkaian huruf serupa tidak ikut. */
+  const adNameRe = /(?<![a-z])ads[ _.-]?terra(?![a-z])/i;
+  const scanAdName = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    const fp = path.join(dir, e.name);
+    if (e.isDirectory()) { scanAdName(fp); return; }
+    if (!/\.(html|js|css|xml|xsl|json|txt|webmanifest|md|svg)$/i.test(e.name)) return;
+    if (adNameRe.test(fs.readFileSync(fp, 'utf8'))) problems.push(path.relative(OUT_DIR, fp).replace(/\\/g, '/') + ': menyebut nama jaringan iklan; hapus penyebutannya');
+  });
+  scanAdName(OUT_DIR);
   ['js/app.js', 'sw.js', 'manifest.webmanifest', 'sitemap_index.xml'].forEach((f) => {
     const p = path.join(OUT_DIR, f);
     need(fs.existsSync(p) && fs.statSync(p).size > 500, 'dist/' + f + ' tidak ada atau terlalu kecil');
@@ -1640,6 +1665,7 @@ function verifyDist() {
       if (html.indexOf('window.HZ_DV=') !== -1) {
         need(html.indexOf('window.HZ_NOAPI=1;') !== -1, rel + ': window.HZ_NOAPI=1 tidak ada di mode Cloudflare');
         need(/<link\b[^>]*rel=["']manifest["']/i.test(html), rel + ': <link rel=manifest> hilang di mode Cloudflare');
+        need((html.indexOf('window.HZ_PUSH=1;') !== -1) === PUSH, rel + ': window.HZ_PUSH tidak sesuai HZ_PUSH (' + (PUSH ? 'harus ada' : 'tidak boleh ada') + ')');
       }
       need(html.indexOf('HZ_SAVER') === -1 && html.indexOf('HZ_DC') === -1 && html.indexOf('cdn.jsdelivr.net/gh/' + ASSET_CDN_REPO + '@a') === -1 && html.indexOf('cdn.jsdelivr.net/gh/' + ASSET_CDN_REPO + '@d') === -1, rel + ': ada jejak mode hemat di mode Cloudflare');
       need(html.indexOf('HZ_VIEW_EP') === -1 || (SAVER_VIEW_EP !== '' && html.indexOf('window.HZ_VIEW_EP=' + JSON.stringify(SAVER_VIEW_EP) + ';') !== -1), rel + ': window.HZ_VIEW_EP tidak sesuai HZ_VIEW_ENDPOINT');
