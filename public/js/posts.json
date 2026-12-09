@@ -1123,8 +1123,12 @@
     "thumb": "https://i.ibb.co/gBcxn0x/brody-neobeast.webp",
     "cat": "Neobeasts V2",
     "hero": "Brody",
-    "date": "8 Nov 2026",
-    "author": "Henz"
+    "date": "9 Dec 2026",
+    "author": "Henz",
+    "upd": {
+      "t": 1796830403718,
+      "n": "Fix Skill Effect, Fix Size & SFX Replay"
+    }
   },
   {
     "id": 79,
