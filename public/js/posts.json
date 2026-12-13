@@ -1548,9 +1548,13 @@
     "thumb": "https://i.ibb.co/WpjmVsLh/argus-star-wars.webp",
     "cat": "Star Wars",
     "hero": "Argus",
-    "date": "8 Nov 2026",
+    "date": "13 Dec 2026",
     "author": "Henz",
-    "keywords": "Argus Darth Vader"
+    "keywords": "Argus Darth Vader",
+    "upd": {
+      "t": 1797166649567,
+      "n": "Fix SFX Replay"
+    }
   },
   {
     "id": 43,
