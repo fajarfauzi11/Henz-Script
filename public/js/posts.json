@@ -555,9 +555,13 @@
     "thumb": "https://i.ibb.co/qYj8G7kh/yin-jjk.webp",
     "cat": "Jujutsu Kaisen",
     "hero": "Yin",
-    "date": "8 Nov 2026",
+    "date": "13 Dec 2026",
     "author": "Henz",
-    "keywords": "Yin Yuji Itadori"
+    "keywords": "Yin Yuji Itadori",
+    "upd": {
+      "t": 1797166516047,
+      "n": "Fix SFX Replay"
+    }
   },
   {
     "id": 130,
