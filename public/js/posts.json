@@ -1,5 +1,27 @@
 [
   {
+    "id": 180,
+    "title": "Granger Transformer",
+    "url": "/post/granger-transformer",
+    "thumb": "https://i.ibb.co.com/mr1p3JnC/granger-transformer.webp",
+    "cat": "Transformers",
+    "hero": "Granger",
+    "date": "11 Dec 2026",
+    "author": "Henz",
+    "keywords": "Granger Megatron"
+  },
+  {
+    "id": 179,
+    "title": "Selena Abyss",
+    "url": "/post/selena-abyss",
+    "thumb": "https://i.ibb.co/LXRqKfRN/selena-abyss.webp",
+    "cat": "Abyss",
+    "hero": "Selena",
+    "date": "11 Dec 2026",
+    "author": "Henz",
+    "keywords": "Selena Lady Vengeance"
+  },
+  {
     "id": 178,
     "title": "Suyou Starlight",
     "url": "/post/suyou-starlight",
@@ -533,9 +555,13 @@
     "thumb": "https://i.ibb.co/qYj8G7kh/yin-jjk.webp",
     "cat": "Jujutsu Kaisen",
     "hero": "Yin",
-    "date": "8 Nov 2026",
+    "date": "13 Dec 2026",
     "author": "Henz",
-    "keywords": "Yin Yuji Itadori"
+    "keywords": "Yin Yuji Itadori",
+    "upd": {
+      "t": 1797166516047,
+      "n": "Fix SFX Replay"
+    }
   },
   {
     "id": 130,
@@ -774,9 +800,13 @@
     "thumb": "https://i.ibb.co/cKqrv2Jy/julian-itachi.webp",
     "cat": "NARUTO",
     "hero": "Julian",
-    "date": "8 Nov 2026",
+    "date": "13 Dec 2026",
     "author": "Henz",
-    "keywords": "Julian Itachi Uchiha"
+    "keywords": "Julian Itachi Uchiha",
+    "upd": {
+      "t": 1797166584434,
+      "n": "Vignate, SFX Replay"
+    }
   },
   {
     "id": 109,
@@ -1518,9 +1548,13 @@
     "thumb": "https://i.ibb.co/WpjmVsLh/argus-star-wars.webp",
     "cat": "Star Wars",
     "hero": "Argus",
-    "date": "8 Nov 2026",
+    "date": "13 Dec 2026",
     "author": "Henz",
-    "keywords": "Argus Darth Vader"
+    "keywords": "Argus Darth Vader",
+    "upd": {
+      "t": 1797166649567,
+      "n": "Fix SFX Replay"
+    }
   },
   {
     "id": 43,

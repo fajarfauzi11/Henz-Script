@@ -4,12 +4,17 @@
   "urlthumbnail": "https://i.ibb.co/WpjmVsLh/argus-star-wars.webp",
   "kategoriskin": "Star Wars",
   "keywords": "Argus Darth Vader",
-  "datepost": "Update 8 Nov 2026",
+  "datepost": "Update 13 Dec 2026",
   "authorname": "Henz MLBB",
   "longstory": "Argus dan Rafaela adalah saudara kembar yang lahir dengan darah suci para malaikat. Namun, karena legenda menyebutkan bahwa semua malaikat seharusnya perempuan, keberadaan Argus sebagai malaikat laki-laki dirahasiakan oleh Monastery of Light. Sementara Rafaela dipuja sebagai lambang cahaya, Argus dipaksa hidup di balik bayang-bayang, menggunakan kekuatannya untuk melawan Abyss tanpa pernah mendapatkan pengakuan.\n\nMeski diperlakukan tidak adil, Argus tetap setia pada Cahaya dan selalu bertarung demi melindungi dunia bersama Rafaela. Namun, keduanya memiliki pandangan yang berbeda terhadap manusia. Rafaela percaya bahwa manusia masih dapat ditebus, sedangkan Argus memandang manusia sebagai sumber utama peperangan, keserakahan, dan kekacauan yang membuka jalan bagi kekuatan Abyss.\n\nSuatu hari, saat mengejar pasukan iblis, Argus menemukan pedang iblis legendaris. Ketika menggenggamnya, ingatan masa lalunya terbuka. Ia mengetahui bahwa dirinya bukan malaikat murni, melainkan putra dari seorang manusia yang dibunuh oleh para Sacrist demi menjaga rahasia Monastery of Light. Ibunya dipaksa melahirkan anak suci, sementara kedua orang tuanya menjadi korban demi mempertahankan kekuasaan dan doktrin mereka.\n\nKebenaran tersebut menghancurkan keyakinan Argus terhadap Cahaya. Di saat yang sama, kutukan dari pedang iblis yang dikuasai Dewa Kehancuran, Cyd, mulai merasuki pikirannya dan memperbesar amarah serta kebenciannya kepada umat manusia. Meski Rafaela berusaha menghentikannya, Argus memilih meninggalkan saudarinya dan berjalan di jalan kegelapan.\n\nSejak saat itu, sayap sucinya berubah menjadi sayap hitam yang memancarkan aura kegelapan. Argus meninggalkan identitasnya sebagai pelindung Cahaya dan menjadi Dark Angel, sosok yang membawa kutukan dan kehancuran. Kini, ia mengembara dengan pedang iblis di tangannya, memikul dendam terhadap umat manusia dan takdir yang telah merenggut segala sesuatu yang pernah ia percayai.",
   "dualTabNames": {
     "tab1": "Tab 1",
-    "tab2": "Tab 2"
+    "tab2": "Tab 2",
+    "tab3": "Tab 3",
+    "tab4": "Tab 4",
+    "tab5": "Tab 5",
+    "tab6": "Tab 6",
+    "tab7": "Tab 7"
   },
   "abilitiesPasif": {
     "url": "https://static.wikia.nocookie.net/mobile-legends/images/9/90/Warmonger.png",
@@ -20,7 +25,32 @@
     "url2": "",
     "name2": "",
     "kategori2": "BUFF",
-    "longDesc2": ""
+    "longDesc2": "",
+    "dual3": false,
+    "url3": "",
+    "name3": "",
+    "kategori3": "BUFF",
+    "longDesc3": "",
+    "dual4": false,
+    "url4": "",
+    "name4": "",
+    "kategori4": "BUFF",
+    "longDesc4": "",
+    "dual5": false,
+    "url5": "",
+    "name5": "",
+    "kategori5": "BUFF",
+    "longDesc5": "",
+    "dual6": false,
+    "url6": "",
+    "name6": "",
+    "kategori6": "BUFF",
+    "longDesc6": "",
+    "dual7": false,
+    "url7": "",
+    "name7": "",
+    "kategori7": "BUFF",
+    "longDesc7": ""
   },
   "abilitiesList": [
     {
@@ -33,7 +63,32 @@
       "url2": "",
       "name2": "",
       "kategori2": "AOE",
-      "longDesc2": ""
+      "longDesc2": "",
+      "dual3": false,
+      "url3": "",
+      "name3": "",
+      "kategori3": "AOE",
+      "longDesc3": "",
+      "dual4": false,
+      "url4": "",
+      "name4": "",
+      "kategori4": "AOE",
+      "longDesc4": "",
+      "dual5": false,
+      "url5": "",
+      "name5": "",
+      "kategori5": "AOE",
+      "longDesc5": "",
+      "dual6": false,
+      "url6": "",
+      "name6": "",
+      "kategori6": "AOE",
+      "longDesc6": "",
+      "dual7": false,
+      "url7": "",
+      "name7": "",
+      "kategori7": "AOE",
+      "longDesc7": ""
     },
     {
       "label": "Skill 2",
@@ -45,7 +100,32 @@
       "url2": "",
       "name2": "",
       "kategori2": "Mobility",
-      "longDesc2": ""
+      "longDesc2": "",
+      "dual3": false,
+      "url3": "",
+      "name3": "",
+      "kategori3": "Mobility",
+      "longDesc3": "",
+      "dual4": false,
+      "url4": "",
+      "name4": "",
+      "kategori4": "Mobility",
+      "longDesc4": "",
+      "dual5": false,
+      "url5": "",
+      "name5": "",
+      "kategori5": "Mobility",
+      "longDesc5": "",
+      "dual6": false,
+      "url6": "",
+      "name6": "",
+      "kategori6": "Mobility",
+      "longDesc6": "",
+      "dual7": false,
+      "url7": "",
+      "name7": "",
+      "kategori7": "Mobility",
+      "longDesc7": ""
     },
     {
       "label": "Ultimate",
@@ -57,7 +137,32 @@
       "url2": "",
       "name2": "",
       "kategori2": "Burst",
-      "longDesc2": ""
+      "longDesc2": "",
+      "dual3": false,
+      "url3": "",
+      "name3": "",
+      "kategori3": "Burst",
+      "longDesc3": "",
+      "dual4": false,
+      "url4": "",
+      "name4": "",
+      "kategori4": "Burst",
+      "longDesc4": "",
+      "dual5": false,
+      "url5": "",
+      "name5": "",
+      "kategori5": "Burst",
+      "longDesc5": "",
+      "dual6": false,
+      "url6": "",
+      "name6": "",
+      "kategori6": "Burst",
+      "longDesc6": "",
+      "dual7": false,
+      "url7": "",
+      "name7": "",
+      "kategori7": "Burst",
+      "longDesc7": ""
     }
   ],
   "download": {
@@ -68,37 +173,44 @@
       {
         "name": "Default",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/c/c7/Hero451-icon.png",
-        "link": "https://sfile.co/wPjDusvNZP2"
+        "link": "https://sfile.co/0ScqJKygwTA",
+        "fixSfx": true
       },
       {
         "name": "Default + Logo",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/c/c7/Hero451-icon.png",
-        "link": "https://sfile.co/tOjtsU6gDmU"
+        "link": "https://sfile.co/FtLaZxtX1B3",
+        "fixSfx": true
       },
       {
         "name": "Basic",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/d/d2/Hero452-icon.png",
-        "link": "https://sfile.co/w3BXS5EkWMD"
+        "link": "https://sfile.co/aF5u9FkQKpM",
+        "fixSfx": true
       },
       {
         "name": "Basic + Logo",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/d/d2/Hero452-icon.png",
-        "link": "https://sfile.co/Ihtda6uAQnY"
+        "link": "https://sfile.co/gb6VyvtMy0v",
+        "fixSfx": true
       },
       {
         "name": "Starlight",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/7/78/Hero453-icon.png",
-        "link": "https://sfile.co/noP3p0q3BNU"
+        "link": "https://sfile.co/mjrOqObiUO2",
+        "fixSfx": true
       },
       {
         "name": "Elite",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/f/f1/Hero454-icon.png",
-        "link": "https://sfile.co/4xfGWK6T8SY"
+        "link": "https://sfile.co/wHaMfF2EtuL",
+        "fixSfx": true
       },
       {
         "name": "Season",
         "url": "https://static.wikia.nocookie.net/mobile-legends/images/e/ec/Hero457-icon.png",
-        "link": "https://sfile.co/p9FHhKKdLnA"
+        "link": "https://sfile.co/Y6DYgtCqT9t",
+        "fixSfx": true
       }
     ],
     "rowsTab2": []
