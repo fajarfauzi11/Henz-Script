@@ -59,11 +59,41 @@ Setelah variabel ditambah atau diubah, jalankan deploy ulang (variabel baru hany
 Catatan:
 
 - Function ini tidak bergantung pada `HZ_NOAPI` / `HZ_PUSH`: pengunjung tidak pernah memanggilnya, hanya tool. Lonceng (tahap 3a) tetap dijeda.
-- Tanpa `public/_routes.json`, Pages hanya menjalankan Function untuk `/api/push-requester`; halaman lain tetap statis dan tidak memakai kuota Function.
-  Bila tahap 3a nanti memasang `public/_routes.json`, pastikan `/api/push-requester` ikut ada di daftar `include`.
-- Berkas sengaja mandiri (tanpa `functions/_lib`), supaya tidak bertabrakan dengan berkas tahap 3a.
+- `public/_routes.json` (tahap 3a) memakai `include: ["/api/*"]`, jadi endpoint ini ikut dilayani; halaman lain tetap statis dan tidak memakai kuota Function.
+- Berkas sengaja mandiri (tanpa `functions/_lib`).
 - `api/push-requester.js` (versi Vercel) dibiarkan di repo; Pages tidak membacanya.
 - Cek cepat setelah deploy: `curl -i -X POST https://www.henzscript.com/api/push-requester` harus menjawab **401** (bukan 404/405 dari halaman statis).
+
+## Tahap 3a: lonceng notifikasi (`/api/push-subscribe`)
+
+Lonceng dan tombol "Aktifkan Notifikasi" kembali berfungsi lewat **Pages Function** `functions/api/push-subscribe.js` (URL tetap `/api/push-subscribe`).
+Fungsi ini mendaftarkan / membatalkan token FCM ke topic `all` dan mencatatnya di hash Redis `push:subs`, sama seperti versi Vercel. Pengumuman post
+baru tetap dikirim GitHub Actions (tahap 3b) ke topic yang sama.
+
+Berkas: `functions/api/push-subscribe.js`, `functions/_lib/fcm.js` (tanda tangan JWT lewat WebCrypto), `functions/_lib/redis.js`, `public/_routes.json`,
+`public/js/notify.js` (lonceng tidak lagi dijeda bila halaman memuat `window.HZ_PUSH=1`), `build.js` (variabel `HZ_PUSH`, sudah ada sebelumnya).
+
+Variabel di Pages (Settings > Variables and Secrets, **Production**):
+
+| Variabel | Tipe | Isi |
+|---|---|---|
+| `HZ_PUSH` | Plain text | `1` = lonceng aktif. Hapus / kosongkan = lonceng kembali dijeda (jalan mundur). |
+| `FIREBASE_SERVICE_ACCOUNT` | Secret | Isi lengkap file JSON service account Firebase project `henz-script` (sama dengan secret GitHub `FIREBASE_SERVICE_ACCOUNT`). |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Secret | Sudah diisi di tahap 3c. |
+
+`HZ_PUSH=1` hanya berlaku bersama `HZ_CF=1`. Build gagal bila `HZ_PUSH=1` tetapi `functions/api/push-subscribe.js` tidak ada, dan pagar build memastikan
+`window.HZ_PUSH=1` ada di semua halaman (atau tidak ada sama sekali bila `HZ_PUSH` kosong). `window.HZ_NOAPI=1` tetap ada karena `/api/view` belum dipindahkan.
+
+`public/_routes.json` membatasi Functions hanya ke `/api/*`; halaman, CSS, JS, dan gambar tetap statis (tidak memakai kuota Function).
+Rate limit: 30 permintaan per IP per jam (kunci Redis `push:rl:<ip>`).
+
+Cek setelah deploy:
+
+1. Build Log tidak berisi `HZ_PUSH=1 tetapi ...` dan diakhiri `Pagar pengaman build: OK`.
+2. Console situs: `window.HZ_PUSH` bernilai `1`.
+3. PowerShell: `curl.exe -i -X POST https://www.henzscript.com/api/push-subscribe` menjawab **400** `Token tidak valid` (Function aktif).
+4. Klik lonceng > Aktifkan Notifikasi > Izinkan. Tab Riwayat terbuka tanpa pesan gagal. Lalu jalankan workflow pengumuman mode `test` di GitHub Actions:
+   notifikasi uji harus muncul di perangkat.
 
 ## `_headers`
 

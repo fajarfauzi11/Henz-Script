@@ -71,8 +71,11 @@
   }
 
   /* Status: unsupported | ios-install | denied | ready | on */
+  /* Notifikasi dijeda bila mode hemat (HZ_SAVER), atau mode Cloudflare (HZ_NOAPI) TANPA HZ_PUSH. Dengan HZ_PUSH=1 (variabel Pages, tahap 3a),
+     /api/push-subscribe dilayani Pages Function functions/api/push-subscribe.js, jadi lonceng aktif normal walau HZ_NOAPI tetap 1 (/api/view belum ada). */
+  function pushPaused(){ return !!(window.HZ_SAVER || (window.HZ_NOAPI && !window.HZ_PUSH)); }
   function getState(){
-    if(window.HZ_SAVER || window.HZ_NOAPI) return 'saver'; // mode hemat: service worker dilepas, notifikasi dijeda (data langganan di localStorage tetap utuh); HZ_NOAPI (mode Cloudflare): /api/push-subscribe belum tersedia, notifikasi juga dijeda
+    if(pushPaused()) return 'saver'; // mode hemat: service worker dilepas, notifikasi dijeda (data langganan di localStorage tetap utuh); HZ_NOAPI (mode Cloudflare): /api/push-subscribe belum tersedia, notifikasi juga dijeda
     if(isIOS() && !isStandalone()) return 'ios-install';
     if(!hasPushApi()) return 'unsupported';
     var perm = Notification.permission;
@@ -231,7 +234,7 @@
     var disableBtn = document.getElementById('hz-nt-disable');
     var msgEl = document.getElementById('hz-nt-msg');
     var inappEl = document.getElementById('hz-nt-inapp');
-    if((window.HZ_SAVER || window.HZ_NOAPI) && !document.getElementById('hz-nt-saver')){ // blok status "dijeda" (dibuat lewat JS: HTML dua mode tetap sama)
+    if(pushPaused() && !document.getElementById('hz-nt-saver')){ // blok status "dijeda" (dibuat lewat JS: HTML dua mode tetap sama)
       var svBlock = document.createElement('div');
       svBlock.className = 'hz-nt-st';
       svBlock.id = 'hz-nt-saver';
