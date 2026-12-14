@@ -1217,7 +1217,7 @@ Disclaimer : Tag skin atau logo akan tetap terlihat di potret pada history gamep
       </div>
       <div class="rq-box" id="rq-secret-box">
         <div class="field-label">Kunci endpoint peminta <span class="field-badge auto">tersimpan di browser ini saja</span></div>
-        <input type="password" id="rq-secret" placeholder="REQUESTER_SECRET (sama dengan di Vercel)" autocomplete="off"/>
+        <input type="password" id="rq-secret" placeholder="REQUESTER_SECRET (sama dengan di Cloudflare Pages)" autocomplete="off"/>
       </div>
     </div>
     <div class="vis-hint" id="hz-rq-hint">Tanpa centang = hanya notifikasi HP seperti biasa. Mention hanya tampil di platform yang dicentang. Data peminta disimpan sementara di server (bukan di repo) dan dihapus setelah notifikasi terkirim.</div>
@@ -4023,7 +4023,7 @@ function hzRqCollect(isDraft){
   if(!names.length && !error) return null;
   var sEl = document.getElementById('rq-secret');
   var secret = sEl ? (sEl.value||'').trim() : '';
-  if(!error && !isDraft && secret.length < 16) error = 'Kunci endpoint peminta belum diisi (isi dengan nilai REQUESTER_SECRET dari Vercel, minimal 16 karakter).';
+  if(!error && !isDraft && secret.length < 16) error = 'Kunci endpoint peminta belum diisi (isi dengan nilai REQUESTER_SECRET dari Cloudflare Pages, minimal 16 karakter).';
   return { data:data, names:names, secret:secret, error:error };
 }
 
@@ -4041,7 +4041,7 @@ async function hzRqSave(id, url, data, secret){
     if(res.ok) return { ok:true };
     var msg = 'HTTP '+res.status;
     if(res.status === 401){
-      msg += ' (kunci endpoint salah, atau REQUESTER_SECRET belum diatur di Vercel / belum redeploy)';
+      msg += ' (kunci endpoint salah, atau REQUESTER_SECRET belum diatur di Cloudflare Pages / belum redeploy)';
     } else {
       try{ var j = await res.json(); if(j && j.error) msg += ' — '+j.error; }catch(e){}
     }

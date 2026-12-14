@@ -40,6 +40,31 @@ Berkas `api/*` adalah fungsi Vercel dan belum ada di Cloudflare, jadi build mema
 - Angka view tetap snapshot saat build (sama seperti mode hemat), tanpa pembaruan langsung.
 - View dicatat lewat Worker `henz-view` (1 kali per post per sesi); ini memakai kuota harian Workers Free, bukan kuota Pages.
 
+## Tahap 3c: endpoint peminta (`/api/push-requester`)
+
+Fitur "mention peminta" di tool post kini memakai **Pages Function** `functions/api/push-requester.js` (URL tetap `https://www.henzscript.com/api/push-requester`,
+tool tidak perlu diubah selain teks petunjuk). Fungsi ini menyimpan data peminta ke Redis pada kunci `req:{id}` (30 hari) dengan format yang sama persis
+seperti versi Vercel, jadi pengumuman post baru di GitHub Actions (`api/push-notify.js`, tahap 3b) membacanya tanpa perubahan.
+
+Variabel yang wajib ada di Pages (Settings > Variables and Secrets, **Production**, tipe **Secret**). Variabel Pages dipakai saat build sekaligus oleh Function:
+
+| Variabel | Isi |
+|---|---|
+| `REQUESTER_SECRET` | Sama dengan nilai di Vercel dulu (minimal 16 karakter) dan sama dengan isian "Kunci endpoint peminta" di tool. |
+| `KV_REST_API_TOKEN` | Token Upstash yang bisa **menulis** (bukan `KV_REST_API_READ_ONLY_TOKEN`). |
+| `KV_REST_API_URL` | Sudah ada. |
+
+Setelah variabel ditambah atau diubah, jalankan deploy ulang (variabel baru hanya berlaku untuk deploy sesudahnya).
+
+Catatan:
+
+- Function ini tidak bergantung pada `HZ_NOAPI` / `HZ_PUSH`: pengunjung tidak pernah memanggilnya, hanya tool. Lonceng (tahap 3a) tetap dijeda.
+- Tanpa `public/_routes.json`, Pages hanya menjalankan Function untuk `/api/push-requester`; halaman lain tetap statis dan tidak memakai kuota Function.
+  Bila tahap 3a nanti memasang `public/_routes.json`, pastikan `/api/push-requester` ikut ada di daftar `include`.
+- Berkas sengaja mandiri (tanpa `functions/_lib`), supaya tidak bertabrakan dengan berkas tahap 3a.
+- `api/push-requester.js` (versi Vercel) dibiarkan di repo; Pages tidak membacanya.
+- Cek cepat setelah deploy: `curl -i -X POST https://www.henzscript.com/api/push-requester` harus menjawab **401** (bukan 404/405 dari halaman statis).
+
 ## `_headers`
 
 Cloudflare Pages tidak membaca `vercel.json`. `public/_headers` disalin apa adanya ke `dist/_headers` (LF murni, maksimal 100 aturan; pagar build
