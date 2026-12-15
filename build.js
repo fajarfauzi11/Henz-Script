@@ -116,6 +116,7 @@ function makeAppBundle() {
   const mainSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'main.js'), 'utf8');
   const floatingMenuSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'floating-menu.js'), 'utf8');
   const notifySrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'notify.js'), 'utf8');
+  const orderSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'premium-order.js'), 'utf8');
   /* Menu melayang + riwayat script (floating-menu.js) ditaruh paling akhir; ';' pemisah mencegah
      main.js yang berakhir tanpa titik-koma "menyambung" ke IIFE di file berikutnya. */
   /* Notifikasi (notify.js: lonceng + popup + Firebase lazy) paling akhir; floating-menu.js berakhir dengan ';' sendiri. */
@@ -129,7 +130,8 @@ function makeAppBundle() {
   const prolog = "window.hzDataUrl=function(f){var d=window.HZ_DV;return '/js/'+f+'?'+(d&&d[f]?'v='+d[f]:'t='+Date.now());};\n" +
     "window.hzDataCdnUrl=function(f){var b=window.HZ_DC,d=window.HZ_DV;return b&&d&&d[f]?b+f.replace(/\\.json$/,'.'+d[f]+'.json'):'';};\n" +
     "window.hzFetchData=function(f){var c=window.hzDataCdnUrl(f);if(!c)return fetch(window.hzDataUrl(f));return fetch(c).then(function(r){if(!r.ok)throw new Error('cdn');return r.clone().json().then(function(){return r;});}).catch(function(){return fetch(window.hzDataUrl(f));});};\n";
-  return prolog + cardTemplateSrc + '\n' + mainSrc + '\n;\n' + floatingMenuSrc + '\n;\n' + notifySrc;
+  /* Order Script Premium (premium-order.js: tombol mahkota header + popup order) paling akhir, dipisah ';' juga. */
+  return prolog + cardTemplateSrc + '\n' + mainSrc + '\n;\n' + floatingMenuSrc + '\n;\n' + notifySrc + '\n;\n' + orderSrc;
 }
 /* Dihitung SEKALI sebelum halaman ditulis (HTML disuntik ?v= saat copyRecursive), dari sumber yang akan dipakai dist. */
 function computeAssetVersions() {
@@ -146,7 +148,7 @@ function buildAppBundle() {
   const jsOutDir = path.join(OUT_DIR, 'js');
   fs.mkdirSync(jsOutDir, { recursive: true });
   fs.writeFileSync(path.join(jsOutDir, 'app.js'), bundle, 'utf8');
-  console.log('built: js/app.js (gabungan card-template.js + main.js + floating-menu.js + notify.js, ' + bundle.length + ' bytes)');
+  console.log('built: js/app.js (gabungan card-template.js + main.js + floating-menu.js + notify.js + premium-order.js, ' + bundle.length + ' bytes)');
 }
 /* Batas card yang langsung tampil di detail hero & kategori skin sebelum "Lihat Lebih Banyak" */
 const CP_LOADMORE_LIMIT = 20;

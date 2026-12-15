@@ -21,6 +21,16 @@
    - "prompt" = Chromium (Chrome/Edge/Samsung Internet) sudah memicu beforeinstallprompt -> tombol memanggil prompt bawaan.
    - "ios"    = iPhone/iPad -> tidak ada prompt bawaan, tombol membuka modal petunjuk (#hz-fm-ios).
    - tidak ada = tidak bisa/tidak perlu (sudah terpasang, mode aplikasi, atau browser tanpa dukungan) -> baris disembunyikan CSS. */
+/* Titik kuning di tombol gear (#hz-fm-dot) dipakai dua sumber: Log Update ('log', di bawah) dan Notifikasi ('nt', notify.js:
+   ada post baru sejak riwayat notifikasi terakhir dilihat). Titik tampil bila salah satu aktif. */
+window.hzFmDot = (function(){
+  var src = {};
+  return function(k, on){
+    src[k] = !!on;
+    var d = document.getElementById('hz-fm-dot');
+    if(d) d.hidden = !(src.log || src.nt);
+  };
+})();
 (function(){
   var KEY = 'hz_history_v1';
   var MAX = 30;
@@ -373,6 +383,7 @@
       btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-label', 'Buka menu pengaturan');
     }
+    window.hzFmClosePanel = closePanel; // dipakai notify.js (baris Notifikasi) sebelum membuka modalnya
     btn.addEventListener('click', function(){ panelOpen() ? closePanel() : openPanel(); });
     document.addEventListener('click', function(e){
       if(panelOpen() && !root.contains(e.target)) closePanel();
@@ -749,7 +760,7 @@
           return null;
         }
         function writeSeen(o){ try{ localStorage.setItem(SEEN_KEY, JSON.stringify(o)); return true; }catch(e){ return false; } }
-        function setDot(on){ if(dotEl) dotEl.hidden = !on; if(newEl) newEl.hidden = !on; }
+        function setDot(on){ window.hzFmDot('log', on); if(newEl) newEl.hidden = !on; }
         function dotFromRec(){ var r = readSeen(); setDot(!!(r && (r.ki > r.si || r.ku > r.su))); }
         function maxOf(list){
           var mi = 0, mu = 0;

@@ -3,6 +3,7 @@
      Baris baru nanti cukup ditambah sebagai <button class="hz-fm-item"> di dalam #hz-fm-panel.
      Baris Mode Gelap (#hz-fm-dark) tampil di halaman yang tag html-nya diberi atribut data-dark-ready
      (disisipkan build.js lewat injectThemeInit ke semua halaman).
+     Baris Notifikasi (#hz-fm-open-nt, data-hz-nt-open) membuka modal #hz-nt (logika di notify.js); lonceng di header sudah diganti mahkota Order Script Premium.
      Baris Install Aplikasi (#hz-fm-install) hanya tampil kalau <html data-pwa="prompt|ios"> (diatur floating-menu.js);
      modal #hz-fm-ios berisi petunjuk untuk iPhone/iPad. -->
 <div class="hz-fm" id="hz-fm-root">
@@ -12,6 +13,13 @@
       <span class="hz-fm-item-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
       <span class="hz-fm-item-label">Mode Gelap</span>
       <span class="hz-fm-switch" aria-hidden="true"><span class="hz-fm-switch-knob"></span></span>
+    </button>
+    <button type="button" class="hz-fm-item" id="hz-fm-open-nt" data-hz-nt-open aria-haspopup="dialog">
+      <span class="hz-fm-item-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+      <span class="hz-fm-item-label">Notifikasi</span>
+      <span class="hz-fm-nt-st" id="hz-fm-nt-st" hidden></span>
+      <span class="hz-fm-new" id="hz-fm-nt-new" hidden>Baru</span>
+      <svg class="hz-fm-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
     <button type="button" class="hz-fm-item" id="hz-fm-open-log">
       <span class="hz-fm-item-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>

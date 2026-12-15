@@ -1,6 +1,7 @@
 /* notify.js — Notifikasi script baru (Firebase Cloud Messaging, paket Spark) + popup lonceng 2 tab.
    Markup popup: public/partials/floating-menu.html (blok #hz-nt, disisipkan build.js di semua halaman).
-   Tombol lonceng: public/partials/header.html (class .hz-nt-bell, 4 salinan: desktop & mobile di tiap versi header).
+   Pembuka modal: baris "Notifikasi" di menu gear (public/partials/floating-menu.html, #hz-fm-open-nt / [data-hz-nt-open]).
+   (Dulu tombol lonceng di header; posisi itu kini dipakai tombol mahkota Order Script Premium, premium-order.js.)
    File ini digabung ke dist/js/app.js oleh build.js (buildAppBundle), jadi tidak ada request JS tambahan.
 
    ALUR
@@ -107,12 +108,22 @@
       });
   }
 
-  /* ---------- Titik merah di lonceng ---------- */
-  var bells = [];
+  /* ---------- Penanda "Baru" di baris Notifikasi (menu gear) + titik di tombol gear ---------- */
+  var bells = []; // pembuka modal: [data-hz-nt-open]
   function setBadge(on){
-    for(var i = 0; i < bells.length; i++){
-      if(on) bells[i].classList.add('has-new'); else bells[i].classList.remove('has-new');
-    }
+    var n = document.getElementById('hz-fm-nt-new'), row = document.getElementById('hz-fm-open-nt');
+    if(n) n.hidden = !on;
+    if(row) row.classList.toggle('has-new', !!on); // "Baru" menggantikan label status agar baris tidak melebar
+    if(typeof window.hzFmDot === 'function') window.hzFmDot('nt', on);
+  }
+  /* Label status di baris Notifikasi: Aktif / Mati / Diblokir / Dijeda (tidak tampil untuk status lain). */
+  var ST_LABEL = { on: ['Aktif', 'on'], ready: ['Mati', 'off'], denied: ['Diblokir', 'bad'], saver: ['Dijeda', 'off'] };
+  function setRowState(st){
+    var e = document.getElementById('hz-fm-nt-st');
+    if(!e) return;
+    var l = ST_LABEL[st];
+    e.hidden = !l;
+    if(l){ e.textContent = l[0]; e.setAttribute('data-st', l[1]); }
   }
   function badgeFromRec(){
     var rec = readRec();
@@ -221,7 +232,7 @@
 
   /* ---------- UI ---------- */
   function init(){
-    bells = Array.prototype.slice.call(document.querySelectorAll('.hz-nt-bell'));
+    bells = Array.prototype.slice.call(document.querySelectorAll('[data-hz-nt-open]'));
     var overlay = document.getElementById('hz-nt');
     if(!overlay || !bells.length) return;
 
@@ -275,6 +286,7 @@
       }
       if(inappEl) inappEl.hidden = !(st === 'unsupported' && isInApp());
       badgeFromRec();
+      setRowState(st);
       return st;
     }
 
@@ -414,7 +426,10 @@
 
     /* ----- Buka / tutup ----- */
     function openModal(from){
-      lastFocus = from || null;
+      if(typeof window.hzFmClosePanel === 'function') window.hzFmClosePanel(); // baris ada di panel gear: tutup panelnya dulu
+      var gear = document.getElementById('hz-fm-btn');
+      var root = document.getElementById('hz-fm-root');
+      lastFocus = (from && !(root && root.contains(from))) ? from : (gear || null); // baris di panel gear ikut tersembunyi: kembalikan fokus ke tombol gear
       setMsg('');
       var st = applyState();
       overlay.classList.add('open');
