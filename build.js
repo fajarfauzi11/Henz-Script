@@ -22,6 +22,11 @@ const BASE_URL = 'https://www.henzscript.com';
    __HZ_BUILD__ opsional di sw.js (lihat buildServiceWorker). */
 const CACHE_BUST = Date.now();
 function contentHash(data) { return crypto.createHash('sha1').update(data).digest('hex').slice(0, 10); }
+/* Versi ?v= untuk CSS/JS situs = hash isi + ASSET_EPOCH. NAIKKAN ASSET_EPOCH (mis. '3') untuk memaksa SEMUA browser mengambil ulang
+   style.css dan app.js walaupun isinya tidak berubah -- dipakai bila cache browser pengunjung sempat menyimpan isi yang salah.
+   Epoch 2 (21 Des 2026): membuang salinan CSS/JS lama yang tersimpan di browser di bawah URL ?v= baru (kejadian cache basi). */
+const ASSET_EPOCH = '2';
+function assetHash(data) { return contentHash(Buffer.concat([Buffer.from('hz-asset-epoch-' + ASSET_EPOCH + '\n'), Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8')])); }
 /* Nilai Subresource Integrity (atribut integrity="sha384-...") dari isi persis berkas di dist. */
 function sriHash(data) { return 'sha384-' + crypto.createHash('sha384').update(data).digest('base64'); }
 const DATA_FILES = ['posts.json', 'heroes.json', 'categories.json', 'hero-popular.json'];
@@ -108,13 +113,16 @@ function injectCacheBust(html) {
      CSS/JS lama. Atribut integrity membuat browser MENOLAK isi yang tidak cocok dengan hash isi dist, lalu onerror mengambil salinan
      segar dari URL cadangan (?v=<hash>&f=<jam>; berganti tiap jam supaya cadangan yang ikut basi pun pulih sendiri). Cadangan sengaja
      TANPA integrity: kalau ada hal lain yang membuat hash tidak cocok, situs tetap jalan seperti sebelum pengaman ini ada.
-     JS memakai document.write (sama seperti mode hemat) supaya urutan eksekusi skrip sesudahnya tetap terjaga. */
+     JS memakai document.write (sama seperti mode hemat) supaya urutan eksekusi skrip sesudahnya tetap terjaga.
+     Perbaikan diri: sekaligus fetch(URL utama, {cache:'reload'}) supaya salinan salah di cache browser DITIMPA isi segar; halaman
+     berikutnya lolos integrity lagi tanpa cadangan (tanpa ini, cadangan -- dan kedipan tanpa CSS -- terulang di setiap halaman). */
   const cssUrl = '/css/style.css?v=' + ASSET_V.css;
   const jsUrl = '/js/app.js?v=' + ASSET_V.js;
   const fb = "&amp;f='+Math.floor(Date.now()/36e5)+'";
+  const repair = (u) => "try{fetch('" + u + "',{cache:'reload'})}catch(e){}";
   return html
-    .replace(/<link\b[^>]*\bhref="\/css\/style\.css"[^>]*>/g, () => '<link href="' + cssUrl + '" rel="stylesheet" integrity="' + ASSET_V.cssSri + '" onerror="this.onerror=null;this.removeAttribute(\'integrity\');this.href=\'' + cssUrl + fb + '\'"/>')
-    .replace(/<script\b[^>]*?\bsrc="\/js\/app\.js"[^>]*><\/script>/g, () => dv + '<script src="' + jsUrl + '" integrity="' + ASSET_V.jsSri + '" onerror="document.write(\'<script src=&quot;' + jsUrl + fb + '&quot;><\\/script>\')"></script>');
+    .replace(/<link\b[^>]*\bhref="\/css\/style\.css"[^>]*>/g, () => '<link href="' + cssUrl + '" rel="stylesheet" integrity="' + ASSET_V.cssSri + '" onerror="this.onerror=null;this.removeAttribute(\'integrity\');this.href=\'' + cssUrl + fb + '\';' + repair(cssUrl) + '"/>')
+    .replace(/<script\b[^>]*?\bsrc="\/js\/app\.js"[^>]*><\/script>/g, () => dv + '<script src="' + jsUrl + '" integrity="' + ASSET_V.jsSri + '" onerror="document.write(\'<script src=&quot;' + jsUrl + fb + '&quot;><\\/script>\');' + repair(jsUrl) + '"></script>');
 }
 /* Gabungan browser bundle: card-template.js (harus lebih dulu, karena main.js
    memakai window.hzCard yang dibentuk file ini) + main.js, ditulis ulang tiap
@@ -154,7 +162,7 @@ function computeAssetVersions() {
   });
   const cssBuf = fs.readFileSync(path.join(SRC_DIR, 'css', 'style.css'));
   const jsBuf = Buffer.from(bundle, 'utf8');
-  return { bundle, css: contentHash(cssBuf), js: contentHash(bundle), cssSri: sriHash(cssBuf), jsSri: sriHash(jsBuf), data };
+  return { bundle, css: assetHash(cssBuf), js: assetHash(jsBuf), cssSri: sriHash(cssBuf), jsSri: sriHash(jsBuf), data };
 }
 function buildAppBundle() {
   const bundle = ASSET_V.bundle;
@@ -1608,8 +1616,9 @@ function verifyDist() {
   /* Versi ?v= (hash isi) yang ditulis ke HTML harus cocok dengan isi berkas yang BENAR-BENAR ada di dist; kalau tidak, browser
      bisa menyimpan isi yang salah di bawah URL yang di-cache 1 tahun. */
   const hashOf = (rel) => { const p = path.join(OUT_DIR, rel); return fs.existsSync(p) ? contentHash(fs.readFileSync(p)) : null; };
-  need(hashOf('css/style.css') === ASSET_V.css, 'versi css (?v=) tidak cocok dengan isi dist/css/style.css');
-  need(hashOf('js/app.js') === ASSET_V.js, 'versi js (?v=) tidak cocok dengan isi dist/js/app.js');
+  const assetHashOf = (rel) => { const p = path.join(OUT_DIR, rel); return fs.existsSync(p) ? assetHash(fs.readFileSync(p)) : null; };
+  need(assetHashOf('css/style.css') === ASSET_V.css, 'versi css (?v=) tidak cocok dengan isi dist/css/style.css');
+  need(assetHashOf('js/app.js') === ASSET_V.js, 'versi js (?v=) tidak cocok dengan isi dist/js/app.js');
   const sriOf = (rel) => { const p = path.join(OUT_DIR, rel); return fs.existsSync(p) ? sriHash(fs.readFileSync(p)) : null; };
   need(sriOf('css/style.css') === ASSET_V.cssSri, 'integrity css tidak cocok dengan isi dist/css/style.css');
   need(sriOf('js/app.js') === ASSET_V.jsSri, 'integrity js tidak cocok dengan isi dist/js/app.js');

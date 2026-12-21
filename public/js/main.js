@@ -180,6 +180,10 @@ window.hzSmartBack = function(fallbackUrl){
   function positionSentinel(){if(hv1)sentinel.style.top=hv1.offsetHeight+'px';}
   positionSentinel();
   window.addEventListener('resize',positionSentinel);
+  /* Ukur ulang setelah halaman (CSS + font) selesai dimuat: kalau CSS datang terlambat, tinggi header V1 saat skrip ini jalan
+     masih tinggi versi tanpa gaya, penanda jadi terlalu jauh ke bawah dan header V1 tidak kembali saat di posisi paling atas. */
+  if(document.readyState!=='complete')window.addEventListener('load',positionSentinel);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(positionSentinel).catch(function(){});
   if(typeof IntersectionObserver==='undefined'){document.body.classList.add('hz-scrolled');return;}
   var switchTimer=null;
   var io=new IntersectionObserver(function(entries){

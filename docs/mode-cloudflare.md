@@ -128,3 +128,11 @@ Dua lapis pengaman:
 Kalau tetap terlihat CSS/JS lama setelah deploy: Cloudflare dashboard > domain henzscript.com > Caching > Configuration > Purge Cache >
 Custom Purge, isi URL `https://www.henzscript.com/css/style.css?v=<hash>` dan `https://www.henzscript.com/js/app.js?v=<hash>`
 (lihat hash-nya di view-source), atau Purge Everything.
+
+Tambahan (21 Des 2026, setelah pengaman terpasang): browser yang SUDAH terlanjur menyimpan isi lama tetap memuat cadangan di setiap halaman
+(halaman sempat tampil tanpa CSS / berkedip, dan header V2 tampil di posisi atas karena penanda scroll diukur sebelum CSS datang). Perbaikan:
+
+- `ASSET_EPOCH` di `build.js` ikut menentukan ?v= CSS/JS. Dinaikkan ke `2` supaya semua browser mengambil URL baru. Naikkan lagi bila
+  kejadian serupa terulang (tidak perlu purge apa pun).
+- Cadangan memperbaiki diri: `fetch(URL utama, {cache:'reload'})` menimpa salinan salah di cache browser, jadi kedipan paling banyak sekali.
+- `main.js`: penanda header (`hz-header-sentinel`) diukur ulang saat `load` dan setelah font siap.
