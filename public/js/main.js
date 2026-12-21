@@ -352,14 +352,17 @@ if(seg&&pill){
   }
   items.forEach(function(btn){btn.addEventListener('click',function(){activate(btn);});});
   if(secPopular)secPopular.style.display='none';
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-    var activeBtn=seg.querySelector('.hz-seg-item.active');
-    if(activeBtn)movePill(activeBtn);
-  });});
-  /* Lebar tombol bisa berubah setelah halaman tampil (terjemahan ID/EN, font selesai dimuat, layar diputar):
-     ukur ulang pill setiap kali ukuran tombol berubah. */
+  /* Pill diukur LANGSUNG (bukan hanya di requestAnimationFrame/ResizeObserver, yang tidak berjalan selama browser belum
+     menggambar frame: tab latar, prerender, panel tersembunyi), lalu diukur ulang setiap kali lebar tombol bisa berubah:
+     teks ditukar ID/EN (sinyal hz:lang dari i18n.js), font selesai dimuat, halaman selesai dimuat, ukuran tombol berubah. */
+  function syncPill(){var a=seg.querySelector('.hz-seg-item.active');if(a)movePill(a);}
+  syncPill();
+  requestAnimationFrame(function(){requestAnimationFrame(syncPill);});
+  window.addEventListener('hz:lang',syncPill);
+  window.addEventListener('load',syncPill);
+  try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncPill);}catch(e){}
   if(window.ResizeObserver){
-    var segRo=new ResizeObserver(function(){var a=seg.querySelector('.hz-seg-item.active');if(a)movePill(a);});
+    var segRo=new ResizeObserver(syncPill);
     items.forEach(function(b){segRo.observe(b);});
   }
 }

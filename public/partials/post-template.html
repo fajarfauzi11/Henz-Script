@@ -977,6 +977,10 @@ window.addEventListener('resize', hzAbSegMiniInit);
   function watch(){ document.querySelectorAll('.hz-ab-seg-mini .hz-ab-seg-item').forEach(function(b){ ro.observe(b); }); }
   if(document.readyState !== 'loading') watch(); else document.addEventListener('DOMContentLoaded', watch);
 })();
+/* Ukur ulang langsung (tanpa menunggu frame) saat teks ditukar ID/EN, font selesai dimuat, dan halaman selesai dimuat. */
+window.addEventListener('hz:lang', hzAbSegMiniInit);
+window.addEventListener('load', hzAbSegMiniInit);
+try { if(document.fonts && document.fonts.ready) document.fonts.ready.then(hzAbSegMiniInit); } catch(e){}
 
 function hzAbMiniSwitch(btn){
   var seg = btn.closest('.hz-ab-seg-mini');

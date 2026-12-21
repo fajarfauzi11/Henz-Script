@@ -177,11 +177,20 @@
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', fn, { once: true }); else fn();
   }
 
+  /* Sinyal "hz:lang" setiap kali teks halaman selesai ditukar (ke EN atau kembali ke ID): komponen yang ukurannya bergantung pada
+     panjang teks (mis. pill segmented di beranda & halaman post) mengukur ulang dirinya secara langsung, tanpa menunggu frame. */
+  function announce(){
+    try {
+      var ev;
+      try { ev = new Event('hz:lang'); } catch(e){ ev = doc.createEvent('Event'); ev.initEvent('hz:lang', false, false); }
+      window.dispatchEvent(ev);
+    } catch(e){}
+  }
   function activate(){
     return loadDicts().then(function(ok){
       return new Promise(function(done){
         whenParsed(function(){
-          if (ok && !active){ active = true; applyAll(); startObserver(); }
+          if (ok && !active){ active = true; applyAll(); startObserver(); announce(); }
           reveal(); syncUi(); done(ok);
         });
       });
@@ -201,6 +210,7 @@
     root.setAttribute('lang', 'id');
     root.setAttribute('data-lang', 'id');
     syncUi();
+    announce();
   }
 
   /* Baris "Bahasa" di menu pengaturan (#hz-fm-lang): dua tombol ID | EN. */
