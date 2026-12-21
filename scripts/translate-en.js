@@ -39,6 +39,14 @@ const FIXED_TERMS = ['Henz MLBB', 'Henz Script', 'Henz-Script', 'Henz Verse', 'H
   'Saweria', 'Eneba', 'PayPal', 'QRIS', 'sfile', 'Move2Link', 'WhatsApp', 'Telegram', 'Discord', 'YouTube', 'henzscript.com'];
 
 function log(msg) { console.log('[translate-en] ' + msg); }
+async function logUsage(provider, when) {
+  if (!provider || !provider.usage) return null;
+  const u = await provider.usage();
+  if (!u) { log('kuota ' + provider.name + ' (' + when + '): tidak bisa dibaca dari ' + provider.host + '/v2/usage'); return null; }
+  log('kuota ' + provider.name + ' (' + when + '): ' + u.character_count + ' / ' + u.character_limit + ' karakter terpakai'
+    + ' (sisa ' + Math.max(0, u.character_limit - u.character_count) + ')');
+  return u;
+}
 function die(msg) { console.error('[translate-en] GAGAL: ' + msg); process.exit(1); }
 
 /* ---------- 1. daftar teks yang belum diterjemahkan ---------- */
@@ -90,7 +98,16 @@ function makeProvider() {
     if (!deeplKey) die('I18N_PROVIDER=deepl tetapi DEEPL_API_KEY kosong');
     const base = process.env.I18N_API_BASE || (/:fx$/.test(deeplKey) ? 'https://api-free.deepl.com' : 'https://api.deepl.com');
     return {
-      name: 'DeepL', tagOpen: '<x>', tagClose: '</x>',
+      name: 'DeepL', host: base, tagOpen: '<x>', tagClose: '</x>',
+      /* Pemakaian kuota langsung dari DeepL (GET /v2/usage, tidak memakai kuota). Gagal -> null, tidak menghentikan proses. */
+      async usage() {
+        try {
+          const r = await fetch(base + '/v2/usage', { headers: { 'Authorization': 'DeepL-Auth-Key ' + deeplKey } });
+          if (!r.ok) return null;
+          const j = await r.json();
+          return (j && typeof j.character_count === 'number') ? j : null;
+        } catch (e) { return null; }
+      },
       async translate(texts) {
         const r = await fetch(base + '/v2/translate', {
           method: 'POST',
@@ -112,7 +129,7 @@ function makeProvider() {
     const base = process.env.I18N_API_BASE || 'https://api.cognitive.microsofttranslator.com';
     const region = process.env.AZURE_TRANSLATOR_REGION || '';
     return {
-      name: 'Azure Translator', tagOpen: '<span class="notranslate">', tagClose: '</span>',
+      name: 'Azure Translator', host: base, tagOpen: '<span class="notranslate">', tagClose: '</span>',
       async translate(texts) {
         const headers = { 'Ocp-Apim-Subscription-Key': azureKey, 'Content-Type': 'application/json' };
         if (region) headers['Ocp-Apim-Subscription-Region'] = region;
@@ -184,6 +201,8 @@ function saveTm(entries) {
     jobs.push(t);
   }
   const sendChars = jobs.reduce((a, t) => a + t.key.length, 0);
+  if (provider) log('server: ' + provider.host);
+  await logUsage(provider, 'sebelum');
   log('mesin: ' + (provider ? provider.name : '(tidak ada — DRY_RUN)') + '; istilah dilindungi: ' + prot.count + '; dikirim kali ini: ' + jobs.length
     + ' teks (' + sendChars + ' karakter, batas ' + MAX_CHARS + ')' + (skipped ? '; ditunda ke jalan berikutnya: ' + skipped + ' teks' : ''));
   if (DRY) {
@@ -247,9 +266,11 @@ function saveTm(entries) {
       log('BERHENTI: ' + e.message + '. Progres tersimpan (' + added + ' teks baru). Sisa teks akan diterjemahkan saat kuota tersedia'
         + ' atau setelah pindah mesin (isi secret AZURE_TRANSLATOR_KEY).');
       console.log('::warning title=Kuota penerjemah habis::' + e.message + ' — ' + added + ' teks baru tersimpan.');
+      await logUsage(provider, 'sesudah');
       return;
     }
     die(e.message + ' (progres tersimpan: ' + added + ' teks baru)');
   }
   log('selesai: ' + added + ' teks baru ditambahkan ke i18n/tm.en.json (±' + usedChars + ' karakter terkirim ke ' + provider.name + ').');
+  await logUsage(provider, 'sesudah');
 })().catch((e) => die(e && e.stack || String(e)));

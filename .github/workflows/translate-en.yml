@@ -58,6 +58,16 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
           I18N_SOFT_NO_KEY: ${{ github.event_name == 'push' && '1' || '' }}
         run: node scripts/translate-en.js
+      # Cadangan: hasil terjemahan selalu disimpan sebagai artifact run (30 hari), walau langkah berikutnya gagal,
+      # supaya kuota yang sudah terpakai tidak hilang. Pulihkan: unduh dari halaman run, ganti i18n/tm.en.json, commit.
+      - name: Simpan cadangan terjemahan
+        if: ${{ always() && github.event.inputs.dry_run != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tm-en-${{ github.run_id }}
+          path: i18n/tm.en.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Simpan hasil ke repo
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
@@ -67,8 +77,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add i18n/tm.en.json
           git commit -m "i18n: terjemahan Inggris otomatis (+$n baris)"
+          # build.js (dijalankan translate-en.js) menulis ulang dist/, yang ikut dilacak git. Perubahan itu bukan
+          # bagian commit ini; buang supaya "git pull --rebase" bisa jalan.
+          git reset -q --hard HEAD
+          git clean -fdq
           for i in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
             echo "Push gagal (percobaan $i), mencoba lagi..."; sleep 5
           done
+          echo "::error::Gagal menyimpan ke repo. Hasil terjemahan ada di artifact tm-en-${{ github.run_id }} pada halaman run ini."
           exit 1

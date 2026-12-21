@@ -53,3 +53,8 @@ saat Run workflow. Tanpa secret apa pun, workflow yang dipicu push dilewati (tid
 
 Memperbaiki terjemahan mesin: sunting nilainya langsung di `i18n/tm.en.json` (kuncinya = teks Indonesia), commit, push.
 Uji lokal tanpa kuota: `DRY_RUN=1 node scripts/translate-en.js`.
+
+Catatan: `dist/` ikut dilacak git di repo ini, dan skrip terjemahan menjalankan `build.js` sehingga `dist/` di mesin GitHub ikut berubah.
+Workflow membuang perubahan itu sebelum menyimpan; hanya `i18n/tm.en.json` yang di-commit. Hasil terjemahan setiap run juga disimpan
+sebagai artifact `tm-en-<nomor run>` (30 hari). Kalau langkah "Simpan hasil ke repo" gagal: buka halaman run > Artifacts, unduh,
+ekstrak, timpa `i18n/tm.en.json` di repo, lalu commit dan push. Kuota yang sudah terpakai tidak perlu dipakai ulang.
