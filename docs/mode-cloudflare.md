@@ -110,3 +110,21 @@ produksi).
 
 `build.js` (flag `CF`, `BLOCK_BOTS`, `window.HZ_NOAPI`, `injectSaverPostIds`, pagar `_headers` dan mode), `public/js/main.js` (cabang `HZ_NOAPI` dan `HZ_VIEW_EP`),
 `public/js/notify.js` (status dijeda), `public/_headers`.
+
+## Pengaman cache basi CSS/JS (21 Des 2026)
+
+Kejadian: setelah deploy, halaman baru tampil dengan CSS/JS lama (pill "Koleksi Script" tanpa gaya dan tidak bisa diklik). Penyebab: URL
+`/css/style.css?v=<hash baru>` sempat dijawab deployment lama, lalu isi lama itu disimpan edge Cloudflare di bawah URL baru dengan
+`immutable` 1 tahun. Kode situs sendiri benar.
+
+Dua lapis pengaman:
+
+1. `public/_headers`: `Cloudflare-CDN-Cache-Control: no-store` untuk CSS/JS/data berversi. Edge zona henzscript.com tidak lagi menyimpan
+   berkas itu (Pages tetap melayaninya gratis tanpa batas); cache browser tetap 1 tahun.
+2. HTML (`build.js`, `injectCacheBust`): tag CSS dan `app.js` membawa `integrity="sha384-..."` dari isi persis dist. Isi yang tidak cocok
+   ditolak browser, lalu `onerror` memuat salinan segar dari `?v=<hash>&f=<jam>` (tanpa integrity). Pagar build memeriksa nilai integrity
+   cocok dengan dist dan semua tag punya integrity.
+
+Kalau tetap terlihat CSS/JS lama setelah deploy: Cloudflare dashboard > domain henzscript.com > Caching > Configuration > Purge Cache >
+Custom Purge, isi URL `https://www.henzscript.com/css/style.css?v=<hash>` dan `https://www.henzscript.com/js/app.js?v=<hash>`
+(lihat hash-nya di view-source), atau Purge Everything.

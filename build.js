@@ -22,6 +22,8 @@ const BASE_URL = 'https://www.henzscript.com';
    __HZ_BUILD__ opsional di sw.js (lihat buildServiceWorker). */
 const CACHE_BUST = Date.now();
 function contentHash(data) { return crypto.createHash('sha1').update(data).digest('hex').slice(0, 10); }
+/* Nilai Subresource Integrity (atribut integrity="sha384-...") dari isi persis berkas di dist. */
+function sriHash(data) { return 'sha384-' + crypto.createHash('sha384').update(data).digest('base64'); }
 const DATA_FILES = ['posts.json', 'heroes.json', 'categories.json', 'hero-popular.json'];
 let ASSET_V = null; // { bundle, css, js, data:{nama-file: hash} } -- diisi sekali oleh computeAssetVersions() sebelum halaman ditulis
 
@@ -101,9 +103,18 @@ function injectCacheBust(html) {
       .replace(/<link\b[^>]*\bhref="\/css\/style\.css"[^>]*>/g, () => '<link rel="preconnect" href="https://cdn.jsdelivr.net"/><link href="' + assetCssUrl() + '" rel="stylesheet" onerror="this.onerror=null;this.href=\'' + cssLocal + '\'"/>')
       .replace(/<script\b[^>]*?\bsrc="\/js\/app\.js"[^>]*><\/script>/g, () => dv + '<script src="' + assetJsUrl() + '" onerror="document.write(\'<script src=&quot;' + jsLocal + '&quot;><\\/script>\')"></script>');
   }
+  /* Pengaman cache basi (kejadian 21 Des 2026 di Cloudflare): saat deploy, request ke URL ?v=<hash BARU> sempat dijawab deployment
+     LAMA, lalu isi lama itu disimpan edge Cloudflare (dan browser) di bawah URL baru selama 1 tahun (immutable) -> halaman baru memakai
+     CSS/JS lama. Atribut integrity membuat browser MENOLAK isi yang tidak cocok dengan hash isi dist, lalu onerror mengambil salinan
+     segar dari URL cadangan (?v=<hash>&f=<jam>; berganti tiap jam supaya cadangan yang ikut basi pun pulih sendiri). Cadangan sengaja
+     TANPA integrity: kalau ada hal lain yang membuat hash tidak cocok, situs tetap jalan seperti sebelum pengaman ini ada.
+     JS memakai document.write (sama seperti mode hemat) supaya urutan eksekusi skrip sesudahnya tetap terjaga. */
+  const cssUrl = '/css/style.css?v=' + ASSET_V.css;
+  const jsUrl = '/js/app.js?v=' + ASSET_V.js;
+  const fb = "&amp;f='+Math.floor(Date.now()/36e5)+'";
   return html
-    .replace(/(href="\/css\/style\.css)(")/g, (m, a, b) => a + '?v=' + ASSET_V.css + b)
-    .replace(/(<script\b[^>]*?\bsrc="\/js\/app\.js)(")/g, (m, a, b) => dv + a + '?v=' + ASSET_V.js + b);
+    .replace(/<link\b[^>]*\bhref="\/css\/style\.css"[^>]*>/g, () => '<link href="' + cssUrl + '" rel="stylesheet" integrity="' + ASSET_V.cssSri + '" onerror="this.onerror=null;this.removeAttribute(\'integrity\');this.href=\'' + cssUrl + fb + '\'"/>')
+    .replace(/<script\b[^>]*?\bsrc="\/js\/app\.js"[^>]*><\/script>/g, () => dv + '<script src="' + jsUrl + '" integrity="' + ASSET_V.jsSri + '" onerror="document.write(\'<script src=&quot;' + jsUrl + fb + '&quot;><\\/script>\')"></script>');
 }
 /* Gabungan browser bundle: card-template.js (harus lebih dulu, karena main.js
    memakai window.hzCard yang dibentuk file ini) + main.js, ditulis ulang tiap
@@ -141,7 +152,9 @@ function computeAssetVersions() {
     const p = path.join(SRC_DIR, 'js', f);
     if (fs.existsSync(p)) data[f] = contentHash(fs.readFileSync(p));
   });
-  return { bundle, css: contentHash(fs.readFileSync(path.join(SRC_DIR, 'css', 'style.css'))), js: contentHash(bundle), data };
+  const cssBuf = fs.readFileSync(path.join(SRC_DIR, 'css', 'style.css'));
+  const jsBuf = Buffer.from(bundle, 'utf8');
+  return { bundle, css: contentHash(cssBuf), js: contentHash(bundle), cssSri: sriHash(cssBuf), jsSri: sriHash(jsBuf), data };
 }
 function buildAppBundle() {
   const bundle = ASSET_V.bundle;
@@ -1233,7 +1246,7 @@ function injectSeoMetaAll() {
     posts.forEach((p) => {
       const k = keyFn(p);
       if (!k || !p.thumb || !/^https:\/\//i.test(p.thumb)) return;
-      if (!m[k] || hzCompareNewest(p, m[k]) < 0) m[k] = p; // post dengan tanggal terbaru (sama hari: id terbesar)
+      if (!m[k] || (Number(p.id) || 0) > (Number(m[k].id) || 0)) m[k] = p; // og:image hero/kategori: post dengan id terbesar (SENGAJA bukan tanggal)
     });
     return m;
   };
@@ -1597,6 +1610,9 @@ function verifyDist() {
   const hashOf = (rel) => { const p = path.join(OUT_DIR, rel); return fs.existsSync(p) ? contentHash(fs.readFileSync(p)) : null; };
   need(hashOf('css/style.css') === ASSET_V.css, 'versi css (?v=) tidak cocok dengan isi dist/css/style.css');
   need(hashOf('js/app.js') === ASSET_V.js, 'versi js (?v=) tidak cocok dengan isi dist/js/app.js');
+  const sriOf = (rel) => { const p = path.join(OUT_DIR, rel); return fs.existsSync(p) ? sriHash(fs.readFileSync(p)) : null; };
+  need(sriOf('css/style.css') === ASSET_V.cssSri, 'integrity css tidak cocok dengan isi dist/css/style.css');
+  need(sriOf('js/app.js') === ASSET_V.jsSri, 'integrity js tidak cocok dengan isi dist/js/app.js');
   DATA_FILES.forEach((f) => { if (ASSET_V.data[f] !== undefined) need(hashOf('js/' + f) === ASSET_V.data[f], 'versi data ' + f + ' tidak cocok dengan isi dist/js/' + f); });
   /* Token Redis TIDAK BOLEH ada di keluaran (dist dipublikasikan). Dicek terhadap nilai env yang dipakai build ini. */
   ['KV_REST_API_READ_ONLY_TOKEN', 'KV_REST_API_TOKEN'].forEach((name) => {
@@ -1669,8 +1685,9 @@ function verifyDist() {
       if (html.indexOf('/js/app.js') !== -1 || html.indexOf(assetJsUrl()) !== -1) need(html.indexOf('src="' + assetJsUrl() + '"') !== -1 && html.indexOf('/js/app.js?v=' + ASSET_V.js + '&quot;') !== -1 && html.indexOf('window.HZ_DV=' + JSON.stringify(ASSET_V.data) + ';') !== -1, rel + ': tag JS jsDelivr + fallback / window.HZ_DV tidak sesuai');
     } else {
       if (!NO_CSS_OK[rel]) need(html.indexOf('href="/css/style.css') !== -1, rel + ': tidak memuat /css/style.css');
-      if (!NO_CSS_OK[rel]) need(html.indexOf('href="/css/style.css?v=' + ASSET_V.css + '"') !== -1, rel + ': ?v= css tidak sesuai hash isi');
-      if (html.indexOf('/js/app.js') !== -1) need(html.indexOf('src="/js/app.js?v=' + ASSET_V.js + '"') !== -1 && html.indexOf('window.HZ_DV=' + JSON.stringify(ASSET_V.data) + ';') !== -1, rel + ': ?v= app.js / window.HZ_DV tidak sesuai hash isi');
+      if (!NO_CSS_OK[rel]) need(html.indexOf('href="/css/style.css?v=' + ASSET_V.css + '" rel="stylesheet" integrity="' + ASSET_V.cssSri + '" onerror=') !== -1, rel + ': ?v= / integrity css tidak sesuai hash isi');
+      if (html.indexOf('/js/app.js') !== -1) need(html.indexOf('src="/js/app.js?v=' + ASSET_V.js + '" integrity="' + ASSET_V.jsSri + '" onerror=') !== -1 && html.indexOf('window.HZ_DV=' + JSON.stringify(ASSET_V.data) + ';') !== -1, rel + ': ?v= / integrity app.js / window.HZ_DV tidak sesuai hash isi');
+      need((html.match(/integrity="sha384-/g) || []).length === (html.match(/href="\/css\/style\.css\?v=/g) || []).length + (html.match(/src="\/js\/app\.js\?v=/g) || []).length, rel + ': ada tag CSS/JS situs tanpa integrity');
     }
     /* Penanda mode: mode hemat harus memuat window.HZ_SAVER=1 di tiap halaman ber-app.js dan tanpa <link rel=manifest>; mode normal tidak boleh memuat jejak mode hemat. */
     if (SAVER) {

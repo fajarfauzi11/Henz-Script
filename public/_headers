@@ -3,25 +3,36 @@
 # Tanpa aturan, Pages memakai "Cache-Control: public, max-age=0, must-revalidate" (selalu dicek ulang ke server).
 #
 # Aset berhash: HTML selalu merujuk ke ?v=<hash isi>, jadi URL berganti sendiri saat isinya berubah -> aman di-cache setahun.
+# Cloudflare-CDN-Cache-Control: no-store = edge Cloudflare (zona henzscript.com) TIDAK menyimpan berkas ini; browser tetap cache setahun.
+# Alasan (21 Des 2026): saat deploy, URL ?v=<hash baru> sempat dijawab deployment lama dan isi lama tersimpan di edge selama setahun
+# sehingga semua pengunjung mendapat CSS/JS lama. Pages sendiri melayani aset statis gratis tanpa batas, jadi tidak ada biaya tambahan.
+# Pengaman kedua ada di HTML: atribut integrity + URL cadangan (build.js, injectCacheBust).
 # Sama seperti vercel.json, aturan ini berlaku per path (tanpa melihat ?v=).
 /css/style.css
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 /js/app.js
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 /js/main.js
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 /js/card-template.js
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 
 # Berkas data yang jarang berganti: semua pemanggil memakai ?v=<hash> (atau ?t=<waktu> dari tool) sehingga URL selalu unik per isi.
 # /js/posts.json SENGAJA tidak diberi aturan: berkas ini yang paling sering berganti, jadi tetap dicek ulang tiap kali
 # (di Vercel, tanpa ?v= pun dulu no-store; _headers tidak bisa membedakan ada/tidaknya ?v=).
 /js/heroes.json
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 /js/hero-popular.json
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 /js/categories.json
   Cache-Control: public, max-age=31536000, immutable
+  Cloudflare-CDN-Cache-Control: no-store
 
 # Service worker dan manifest PWA.
 /sw.js
