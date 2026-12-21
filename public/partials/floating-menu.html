@@ -5,7 +5,9 @@
      (disisipkan build.js lewat injectThemeInit ke semua halaman).
      Baris Notifikasi (#hz-fm-open-nt, data-hz-nt-open) membuka modal #hz-nt (logika di notify.js); lonceng di header sudah diganti mahkota Order Script Premium.
      Baris Install Aplikasi (#hz-fm-install) hanya tampil kalau <html data-pwa="prompt|ios"> (diatur floating-menu.js);
-     modal #hz-fm-ios berisi petunjuk untuk iPhone/iPad. -->
+     modal #hz-fm-ios berisi petunjuk untuk iPhone/iPad.
+     Baris Bahasa (#hz-fm-lang, tombol ID | EN) — logika di public/js/i18n.js; tampil kalau tag html punya atribut data-i18n-on (saklar build HZ_I18N=1,
+     atau otomatis selama bahasa Inggris aktif). Tombol ID/EN diberi translate="no" supaya tidak ikut diterjemahkan. -->
 <div class="hz-fm" id="hz-fm-root">
   <div class="hz-fm-panel" id="hz-fm-panel" role="group" aria-label="Menu pengaturan">
     <div class="hz-fm-panel-title">Pengaturan</div>
@@ -14,6 +16,14 @@
       <span class="hz-fm-item-label">Mode Gelap</span>
       <span class="hz-fm-switch" aria-hidden="true"><span class="hz-fm-switch-knob"></span></span>
     </button>
+    <div class="hz-fm-item hz-fm-item-lang" id="hz-fm-lang" role="group" aria-label="Bahasa">
+      <span class="hz-fm-item-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+      <span class="hz-fm-item-label">Bahasa</span>
+      <span class="hz-fm-lang" translate="no">
+        <button type="button" data-hz-lang="id" aria-pressed="true" aria-label="Bahasa Indonesia">ID</button>
+        <button type="button" data-hz-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </span>
+    </div>
     <button type="button" class="hz-fm-item" id="hz-fm-open-nt" data-hz-nt-open aria-haspopup="dialog">
       <span class="hz-fm-item-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
       <span class="hz-fm-item-label">Notifikasi</span>

@@ -136,6 +136,7 @@ function makeAppBundle() {
   const floatingMenuSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'floating-menu.js'), 'utf8');
   const notifySrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'notify.js'), 'utf8');
   const orderSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'premium-order.js'), 'utf8');
+  const i18nSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'i18n.js'), 'utf8');
   /* Menu melayang + riwayat script (floating-menu.js) ditaruh paling akhir; ';' pemisah mencegah
      main.js yang berakhir tanpa titik-koma "menyambung" ke IIFE di file berikutnya. */
   /* Notifikasi (notify.js: lonceng + popup + Firebase lazy) paling akhir; floating-menu.js berakhir dengan ';' sendiri. */
@@ -150,7 +151,8 @@ function makeAppBundle() {
     "window.hzDataCdnUrl=function(f){var b=window.HZ_DC,d=window.HZ_DV;return b&&d&&d[f]?b+f.replace(/\\.json$/,'.'+d[f]+'.json'):'';};\n" +
     "window.hzFetchData=function(f){var c=window.hzDataCdnUrl(f);if(!c)return fetch(window.hzDataUrl(f));return fetch(c).then(function(r){if(!r.ok)throw new Error('cdn');return r.clone().json().then(function(){return r;});}).catch(function(){return fetch(window.hzDataUrl(f));});};\n";
   /* Order Script Premium (premium-order.js: tombol mahkota header + popup order) paling akhir, dipisah ';' juga. */
-  return prolog + cardTemplateSrc + '\n' + mainSrc + '\n;\n' + floatingMenuSrc + '\n;\n' + notifySrc + '\n;\n' + orderSrc;
+  /* Terjemahan Inggris (i18n.js) paling akhir: pengamat perubahannya ikut menerjemahkan teks yang dibuat skrip lain. */
+  return prolog + cardTemplateSrc + '\n' + mainSrc + '\n;\n' + floatingMenuSrc + '\n;\n' + notifySrc + '\n;\n' + orderSrc + '\n;\n' + i18nSrc;
 }
 /* Dihitung SEKALI sebelum halaman ditulis (HTML disuntik ?v= saat copyRecursive), dari sumber yang akan dipakai dist. */
 function computeAssetVersions() {
@@ -169,7 +171,7 @@ function buildAppBundle() {
   const jsOutDir = path.join(OUT_DIR, 'js');
   fs.mkdirSync(jsOutDir, { recursive: true });
   fs.writeFileSync(path.join(jsOutDir, 'app.js'), bundle, 'utf8');
-  console.log('built: js/app.js (gabungan card-template.js + main.js + floating-menu.js + notify.js + premium-order.js, ' + bundle.length + ' bytes)');
+  console.log('built: js/app.js (gabungan card-template.js + main.js + floating-menu.js + notify.js + premium-order.js + i18n.js, ' + bundle.length + ' bytes)');
 }
 /* Batas card yang langsung tampil di detail hero & kategori skin sebelum "Lihat Lebih Banyak" */
 const CP_LOADMORE_LIMIT = 20;
@@ -1621,6 +1623,7 @@ function verifyDist() {
   need(assetHashOf('js/app.js') === ASSET_V.js, 'versi js (?v=) tidak cocok dengan isi dist/js/app.js');
   const sriOf = (rel) => { const p = path.join(OUT_DIR, rel); return fs.existsSync(p) ? sriHash(fs.readFileSync(p)) : null; };
   need(sriOf('css/style.css') === ASSET_V.cssSri, 'integrity css tidak cocok dengan isi dist/css/style.css');
+  need(I18N_STATE.uiHash && fs.existsSync(path.join(OUT_DIR, 'i18n', 'en', 'ui.' + I18N_STATE.uiHash + '.json')), 'kamus antarmuka i18n/en/ui.<hash>.json tidak ada');
   need(sriOf('js/app.js') === ASSET_V.jsSri, 'integrity js tidak cocok dengan isi dist/js/app.js');
   DATA_FILES.forEach((f) => { if (ASSET_V.data[f] !== undefined) need(hashOf('js/' + f) === ASSET_V.data[f], 'versi data ' + f + ' tidak cocok dengan isi dist/js/' + f); });
   /* Token Redis TIDAK BOLEH ada di keluaran (dist dipublikasikan). Dicek terhadap nilai env yang dipakai build ini. */
@@ -1698,6 +1701,15 @@ function verifyDist() {
       if (html.indexOf('/js/app.js') !== -1) need(html.indexOf('src="/js/app.js?v=' + ASSET_V.js + '" integrity="' + ASSET_V.jsSri + '" onerror=') !== -1 && html.indexOf('window.HZ_DV=' + JSON.stringify(ASSET_V.data) + ';') !== -1, rel + ': ?v= / integrity app.js / window.HZ_DV tidak sesuai hash isi');
       need((html.match(/integrity="sha384-/g) || []).length === (html.match(/href="\/css\/style\.css\?v=/g) || []).length + (html.match(/src="\/js\/app\.js\?v=/g) || []).length, rel + ': ada tag CSS/JS situs tanpa integrity');
     }
+    /* Terjemahan: setiap halaman yang memuat app.js wajib punya skrip awal i18n yang menunjuk kamus antarmuka yang benar-benar ada;
+       kamus halaman (data-i18n) juga wajib ada. Halaman tanpa app.js tidak boleh punya skrip awal (bisa menyembunyikan halaman). */
+    const hasApp = html.indexOf('/js/app.js') !== -1;
+    need(hasApp === (html.indexOf('id="hz-i18n-init"') !== -1), rel + ': skrip awal terjemahan ' + (hasApp ? 'tidak ada' : 'ada padahal halaman tanpa app.js'));
+    if (hasApp) {
+      need(html.indexOf("U='/i18n/en/ui." + I18N_STATE.uiHash + ".json'") !== -1, rel + ': skrip awal terjemahan tidak menunjuk kamus antarmuka terbaru');
+      const mp = /<html\b[^>]*\sdata-i18n="([0-9a-f]+)"/.exec(html);
+      if (mp) need(fs.existsSync(path.join(OUT_DIR, 'i18n', 'en', 'p', mp[1] + '.json')), rel + ': kamus halaman i18n/en/p/' + mp[1] + '.json tidak ada');
+    }
     /* Penanda mode: mode hemat harus memuat window.HZ_SAVER=1 di tiap halaman ber-app.js dan tanpa <link rel=manifest>; mode normal tidak boleh memuat jejak mode hemat. */
     if (SAVER) {
       if (html.indexOf('window.HZ_DV=') !== -1) need(html.indexOf('window.HZ_SAVER=1;') !== -1, rel + ': window.HZ_SAVER=1 tidak ada di mode hemat');
@@ -1770,7 +1782,98 @@ function verifyDist() {
     if (!m || norm(JSON.parse(m[1])) !== norm(fs.readFileSync(pp, 'utf8'))) console.warn('Peringatan: popup premium di tool/post-editor-tool.html tidak sama dengan public/partials/premium-popup.html — jalankan: node sync-premium-popup.js');
   } catch (e) { console.warn('Peringatan: gagal memeriksa sinkron popup premium di tool (' + e.message + ')'); }
 })();
+/* ===== Terjemahan Bahasa Inggris (metode "tukar teks di halaman") — lihat scripts/i18n-core.js dan public/js/i18n.js =====
+   Dijalankan PALING AKHIR (setelah semua HTML jadi), untuk setiap halaman yang memuat app.js:
+   - menyisipkan skrip awal #hz-i18n-init di <head> (membaca pilihan bahasa, menahan tampilan maks 2,5 dtk, mulai unduh kamus);
+   - membuat kamus halaman /i18n/en/p/<hash isi>.json dari memori terjemahan i18n/tm.en.json (hanya teks yang ada di halaman itu)
+     lalu menandai <html data-i18n="<hash>">; halaman tanpa terjemahan khusus tidak diberi kamus halaman;
+   - kamus antarmuka i18n/ui.en.json ditulis sekali sebagai /i18n/en/ui.<hash isi>.json (nama berhash: tidak bisa tertukar versi lama).
+   Saklar HZ_I18N=1 menampilkan baris "Bahasa" di menu pengaturan untuk semua pengunjung (atribut data-i18n-on). Tanpa saklar, fitur
+   tetap bisa diuji lewat ?lang=en (baris ikut tampil selama bahasa Inggris aktif).
+   I18N_MISSING_OUT=<berkas> menulis daftar teks yang belum punya terjemahan (dipakai skrip penerjemah tahap 2). */
+const I18N = require(path.join(__dirname, 'scripts', 'i18n-core.js'));
+const I18N_DIR = path.join(__dirname, 'i18n');
+const I18N_ON = process.env.HZ_I18N === '1';
+const I18N_STATE = { uiHash: null };
+function i18nReadJson(p, dflt) {
+  if (!fs.existsSync(p)) return dflt;
+  try { return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')); } catch (e) {
+    console.error('\nBUILD GAGAL: ' + path.relative(__dirname, p) + ' bukan JSON yang valid (' + e.message + ')');
+    process.exit(1);
+  }
+}
+function buildI18n() {
+  let ui, tm;
+  try {
+    ui = I18N.loadUi(i18nReadJson(path.join(I18N_DIR, 'ui.en.json'), { strings: {}, patterns: [] }));
+    tm = I18N.loadTm(i18nReadJson(path.join(I18N_DIR, 'tm.en.json'), { entries: {} }));
+  } catch (e) { console.error('\nBUILD GAGAL: kamus terjemahan rusak — ' + e.message); process.exit(1); }
+  const pats = ui.patterns.map((p) => new RegExp(p[0]));
+  const readJs = (f, d) => i18nReadJson(path.join(SRC_DIR, 'js', f), d);
+  const postDir = path.join(SRC_DIR, 'data', 'posts');
+  const postData = fs.existsSync(postDir) ? fs.readdirSync(postDir).filter((f) => f.endsWith('.json')).map((f) => i18nReadJson(path.join(postDir, f), null)) : [];
+  const skip = I18N.buildSkipSet({ posts: readJs('posts.json', []), heroes: readJs('heroes.json', []), categories: readJs('categories.json', {}), postData });
+
+  const outDir = path.join(OUT_DIR, 'i18n', 'en');
+  fs.mkdirSync(path.join(outDir, 'p'), { recursive: true });
+  const uiJson = JSON.stringify({ s: ui.strings, p: ui.patterns });
+  const uiHash = contentHash(uiJson);
+  fs.writeFileSync(path.join(outDir, 'ui.' + uiHash + '.json'), uiJson, 'utf8');
+  I18N_STATE.uiHash = uiHash;
+  const uiUrl = '/i18n/en/ui.' + uiHash + '.json';
+  const initTag = '<style id="hz-i18n-css">html.hz-tr-wait body{visibility:hidden!important}</style>'
+    + '<script id="hz-i18n-init">(function(){var d=document.documentElement,U=\'' + uiUrl + '\';window.HZ_I18N={ui:U};'
+    + 'try{var q=/[?&]lang=(en|id)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hz_lang",q[1]);if(localStorage.getItem("hz_lang")!=="en")return;}catch(e){return;}'
+    + 'd.classList.add("hz-tr-wait");setTimeout(function(){d.classList.remove("hz-tr-wait")},2500);'
+    + 'if(window.fetch&&window.Promise){var g=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};'
+    + 'var p=d.getAttribute("data-i18n");window.HZ_I18N.p=Promise.all([g(U),p?g("/i18n/en/p/"+p+".json"):null]);}})();</script>';
+
+  const missing = new Map();
+  let pages = 0, withDict = 0, entries = 0;
+  const pageFiles = new Set();
+  const visit = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) { if (full !== path.join(OUT_DIR, 'i18n')) visit(full); return; }
+    if (!e.name.endsWith('.html')) return;
+    let html = fs.readFileSync(full, 'utf8');
+    if (html.indexOf('/js/app.js') === -1 || html.indexOf('id="hz-i18n-init"') !== -1) return;
+    if (!/<html\b[^>]*>/i.test(html) || !/<head\b[^>]*>/i.test(html)) return;
+    pages++;
+    const dict = {};
+    I18N.extractPageTexts(html).forEach((t) => {
+      if (ui.strings[t] !== undefined || !I18N.isTranslatable(t, skip)) return;
+      for (let i = 0; i < pats.length; i++) if (pats[i].test(t)) return;
+      if (tm[t] !== undefined) dict[t] = tm[t];
+      else missing.set(t, (missing.get(t) || 0) + 1);
+    });
+    const keys = Object.keys(dict).sort();
+    let attrs = I18N_ON ? ' data-i18n-on' : '';
+    if (keys.length) {
+      const sorted = {}; keys.forEach((k) => { sorted[k] = dict[k]; });
+      const json = JSON.stringify(sorted);
+      const h = contentHash(json);
+      if (!pageFiles.has(h)) { fs.writeFileSync(path.join(outDir, 'p', h + '.json'), json, 'utf8'); pageFiles.add(h); }
+      attrs += ' data-i18n="' + h + '"';
+      withDict++; entries += keys.length;
+    }
+    html = html.replace(/<html\b([^>]*)>/i, (m, a) => '<html' + a + attrs + '>');
+    if (html.indexOf('id="hz-theme-init"') !== -1) html = html.replace(/(<script id="hz-theme-init">[\s\S]*?<\/script>)/, (m) => m + initTag);
+    else html = html.replace(/<head\b[^>]*>/i, (m) => m + initTag);
+    fs.writeFileSync(full, html, 'utf8');
+  });
+  visit(OUT_DIR);
+  let missChars = 0; missing.forEach((n, t) => { missChars += t.length; });
+  console.log('built: i18n (EN) — ' + pages + ' halaman, kamus antarmuka ' + Object.keys(ui.strings).length + ' teks + ' + ui.patterns.length
+    + ' pola, memori terjemahan ' + Object.keys(tm).length + ' teks; ' + withDict + ' halaman punya kamus khusus (' + entries + ' entri, '
+    + pageFiles.size + ' berkas); belum diterjemahkan: ' + missing.size + ' teks (' + missChars + ' karakter)' + (I18N_ON ? '; baris Bahasa di menu: TAMPIL (HZ_I18N=1)' : ''));
+  if (process.env.I18N_MISSING_OUT) {
+    const list = Array.from(missing.entries()).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map((x) => ({ text: x[0], pages: x[1] }));
+    fs.writeFileSync(path.resolve(process.env.I18N_MISSING_OUT), JSON.stringify(list, null, 1), 'utf8');
+    console.log('i18n: daftar teks belum diterjemahkan ditulis ke ' + process.env.I18N_MISSING_OUT);
+  }
+}
 hzSanitizePremiumJson();
+buildI18n();
 verifyDist();
 
 console.log('Build selesai. Output di:', OUT_DIR);
