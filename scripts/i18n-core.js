@@ -34,13 +34,18 @@ function decodeEntities(s) {
 const DROP_RE = /<(script|style|template|svg|noscript|textarea|code|pre)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
 const ATTR_RE = /\s(placeholder|title|aria-label|alt)\s*=\s*("([^"]*)"|'([^']*)')/gi;
 
-/* Semua potongan teks yang mungkin ditampilkan halaman ini (Set berisi teks hasil norm). */
+/* Semua potongan teks yang mungkin ditampilkan halaman ini: Map(teks hasil norm -> teks asli). Teks asli = entitas sudah diurai,
+   baris baru dipertahankan (paragraf lore/deskripsi ditampilkan dengan white-space:pre-line), spasi di ujung tiap baris dipangkas.
+   Kunci pencocokan selalu versi norm; teks asli dipakai penerjemah supaya terjemahannya tetap berparagraf. */
+function rawClean(t) {
+  return String(t).replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t\u00a0]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 function extractPageTexts(html) {
-  const out = new Set();
+  const out = new Map();
   const src = String(html).replace(/<!--[\s\S]*?-->/g, ' ').replace(DROP_RE, ' ');
   const re = /<[^>]*>/g;
   let last = 0; let m;
-  const pushText = (t) => { const n = norm(decodeEntities(t)); if (n) out.add(n); };
+  const pushText = (t) => { const d = decodeEntities(t); const n = norm(d); if (n && !out.has(n)) out.set(n, rawClean(d)); };
   while ((m = re.exec(src))) {
     if (m.index > last) pushText(src.slice(last, m.index));
     last = re.lastIndex;

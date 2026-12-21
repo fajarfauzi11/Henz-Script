@@ -30,3 +30,26 @@ Tambahkan pasangan ke `strings` di `i18n/ui.en.json` dengan teks sumber **persis
 tidak masalah). Untuk teks yang berisi angka atau nama, pakai `patterns`: `["^(\\d+) script tersedia$", "$1 scripts available"]`
 (urutan berpengaruh; pola dicek setelah `strings`). Build gagal dengan pesan jelas kalau JSON atau regex-nya rusak.
 Elemen yang tidak boleh diterjemahkan: beri atribut `translate="no"` atau class `notranslate`.
+
+## Tahap 2: terjemahan otomatis (GitHub Actions)
+
+Skrip `scripts/translate-en.js` + workflow `.github/workflows/translate-en.yml` ("Terjemahan Inggris (i18n)").
+
+1. Daftar paket **DeepL API Developer** (gratis, tanpa kartu) di https://www.deepl.com/pro-api, buat API key.
+   Paket ini memberi **total 1.000.000 karakter sekali pakai (tidak direset bulanan)**. Terjemahan awal situs butuh ±460 ribu.
+2. GitHub repo > Settings > Secrets and variables > Actions > New repository secret: `DEEPL_API_KEY` = kunci tadi.
+3. Tab Actions > "Terjemahan Inggris (i18n)" > Run workflow. Sebaiknya pertama kali centang **dry_run** untuk melihat jumlah
+   karakter tanpa memakai kuota, lalu jalankan lagi tanpa centang.
+4. Workflow meng-commit `i18n/tm.en.json` ke main (pengirim: github-actions[bot]) dan Cloudflare Pages membangun ulang.
+   **Di GitHub Desktop, Pull dulu sebelum Push** supaya tidak bentrok dengan commit dari workflow.
+
+Setelah itu setiap push yang mengubah data post / halaman / partial otomatis menerjemahkan teks baru saja (teks yang sudah ada di
+memori tidak pernah dikirim ulang). Nama hero, skin, skill, kategori, dan istilah situs (Fix SFX, Vignate, ZArchiver, dll.) dilindungi.
+
+Kalau kuota DeepL habis: workflow tetap hijau dengan peringatan "Kuota penerjemah habis", progres tersimpan. Untuk lanjut, buat
+resource **Azure Translator** paket F0 (gratis 2 juta karakter per bulan, direset bulanan) dan isi secret `AZURE_TRANSLATOR_KEY`
+(+ `AZURE_TRANSLATOR_REGION`, misalnya `southeastasia`, bila resource-nya regional). Hapus secret DeepL atau pilih provider "azure"
+saat Run workflow. Tanpa secret apa pun, workflow yang dipicu push dilewati (tidak gagal).
+
+Memperbaiki terjemahan mesin: sunting nilainya langsung di `i18n/tm.en.json` (kuncinya = teks Indonesia), commit, push.
+Uji lokal tanpa kuota: `DRY_RUN=1 node scripts/translate-en.js`.

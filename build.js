@@ -1840,11 +1840,11 @@ function buildI18n() {
     if (!/<html\b[^>]*>/i.test(html) || !/<head\b[^>]*>/i.test(html)) return;
     pages++;
     const dict = {};
-    I18N.extractPageTexts(html).forEach((t) => {
+    I18N.extractPageTexts(html).forEach((raw, t) => {
       if (ui.strings[t] !== undefined || !I18N.isTranslatable(t, skip)) return;
       for (let i = 0; i < pats.length; i++) if (pats[i].test(t)) return;
       if (tm[t] !== undefined) dict[t] = tm[t];
-      else missing.set(t, (missing.get(t) || 0) + 1);
+      else { const m = missing.get(t); if (m) m.pages++; else missing.set(t, { raw, pages: 1 }); }
     });
     const keys = Object.keys(dict).sort();
     let attrs = I18N_ON ? ' data-i18n-on' : '';
@@ -1862,12 +1862,12 @@ function buildI18n() {
     fs.writeFileSync(full, html, 'utf8');
   });
   visit(OUT_DIR);
-  let missChars = 0; missing.forEach((n, t) => { missChars += t.length; });
+  let missChars = 0; missing.forEach((v, t) => { missChars += t.length; });
   console.log('built: i18n (EN) — ' + pages + ' halaman, kamus antarmuka ' + Object.keys(ui.strings).length + ' teks + ' + ui.patterns.length
     + ' pola, memori terjemahan ' + Object.keys(tm).length + ' teks; ' + withDict + ' halaman punya kamus khusus (' + entries + ' entri, '
     + pageFiles.size + ' berkas); belum diterjemahkan: ' + missing.size + ' teks (' + missChars + ' karakter)' + (I18N_ON ? '; baris Bahasa di menu: TAMPIL (HZ_I18N=1)' : ''));
   if (process.env.I18N_MISSING_OUT) {
-    const list = Array.from(missing.entries()).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map((x) => ({ text: x[0], pages: x[1] }));
+    const list = Array.from(missing.entries()).sort((a, b) => b[1].pages - a[1].pages || (a[0] < b[0] ? -1 : 1)).map((x) => ({ text: x[0], raw: x[1].raw, pages: x[1].pages }));
     fs.writeFileSync(path.resolve(process.env.I18N_MISSING_OUT), JSON.stringify(list, null, 1), 'utf8');
     console.log('i18n: daftar teks belum diterjemahkan ditulis ke ' + process.env.I18N_MISSING_OUT);
   }

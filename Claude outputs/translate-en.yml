@@ -1,0 +1,74 @@
+# Terjemahan Bahasa Inggris otomatis (tahap 2 fitur Bahasa) — mengisi i18n/tm.en.json dengan teks yang belum diterjemahkan.
+# Dipicu: push ke main yang mengubah konten (data post, halaman, partial, kamus antarmuka), atau manual lewat "Run workflow".
+# Mesin: secret DEEPL_API_KEY (dipakai lebih dulu) atau AZURE_TRANSLATOR_KEY (+ AZURE_TRANSLATOR_REGION). Tanpa secret: dilewati.
+# Hasil di-commit kembali ke main oleh github-actions[bot] -> Cloudflare Pages membangun ulang dengan terjemahan baru.
+# Push dari GITHUB_TOKEN tidak memicu workflow lain, jadi tidak ada perulangan. CATATAN: sebelum push dari GitHub Desktop, Pull dulu.
+# Panduan lengkap: docs/terjemahan.md
+name: Terjemahan Inggris (i18n)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/data/posts/**'
+      - 'public/*.html'
+      - 'public/post/**'
+      - 'public/partials/**'
+      - 'i18n/ui.en.json'
+      - 'scripts/i18n-core.js'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Hanya hitung jumlah karakter (tidak memakai kuota)'
+        type: boolean
+        default: false
+      max_chars:
+        description: 'Batas karakter yang dikirim dalam satu kali jalan'
+        type: string
+        default: '500000'
+      provider:
+        description: 'Mesin penerjemah (otomatis = DeepL bila ada kuncinya, lalu Azure)'
+        type: choice
+        options: ['otomatis', 'deepl', 'azure']
+        default: 'otomatis'
+
+concurrency:
+  group: translate-en
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Terjemahkan teks baru
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
+          AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
+          I18N_PROVIDER: ${{ (github.event.inputs.provider == 'deepl' || github.event.inputs.provider == 'azure') && github.event.inputs.provider || '' }}
+          I18N_MAX_CHARS: ${{ github.event.inputs.max_chars || '500000' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
+          I18N_SOFT_NO_KEY: ${{ github.event_name == 'push' && '1' || '' }}
+        run: node scripts/translate-en.js
+      - name: Simpan hasil ke repo
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          if git diff --quiet -- i18n/tm.en.json; then echo "Tidak ada terjemahan baru."; exit 0; fi
+          n=$(git diff --numstat -- i18n/tm.en.json | awk '{print $1}')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add i18n/tm.en.json
+          git commit -m "i18n: terjemahan Inggris otomatis (+$n baris)"
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            echo "Push gagal (percobaan $i), mencoba lagi..."; sleep 5
+          done
+          exit 1
