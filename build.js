@@ -963,6 +963,7 @@ var HZ_FIXSFX_SCRIPT = ''
   + '  window.addEventListener("load",adj);\n'
   + '  window.addEventListener("resize",sch);\n'
   + '  window.addEventListener("orientationchange",sch);\n'
+  + '  window.addEventListener("hz:lang",adj);\n'
   + '  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(adj);\n'
   + '})();\n'
   + '</script>\n';
@@ -1125,6 +1126,13 @@ function buildDlInject(dl) {
     + '  if(document.readyState!=="loading")hzDlSegInit();\n'
     + '  else document.addEventListener("DOMContentLoaded",hzDlSegInit);\n'
     + '  window.addEventListener("resize",hzDlSegInit);\n'
+    /* Nama tab (mis. "Tanpa Vignate") ikut diterjemahkan SETELAH pill pertama diukur: ukur ulang saat teks ditukar ID/EN
+       (sinyal hz:lang dari i18n.js), saat halaman & font selesai dimuat, dan setiap kali ukuran tombol berubah. */
+    + '  window.addEventListener("hz:lang",hzDlSegInit);\n'
+    + '  window.addEventListener("load",hzDlSegInit);\n'
+    + '  try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(hzDlSegInit);}catch(e){}\n'
+    + '  var seg=document.getElementById("hz-dl-seg");\n'
+    + '  if(seg&&window.ResizeObserver){var ro=new ResizeObserver(hzDlSegInit);seg.querySelectorAll(".hz-ab-seg-item").forEach(function(b){ro.observe(b);});}\n'
     + '})();\n'
     + 'window.hzDlTabSwitch=function(btn){\n'
     + '  var seg=document.getElementById("hz-dl-seg");\n'
