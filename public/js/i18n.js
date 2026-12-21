@@ -52,14 +52,24 @@
     for (var el = node && node.parentNode, i = 0; el && el.nodeType === 1 && i < 3; el = el.parentNode, i++){ if (el.tagName === 'H1') return true; }
     return false;
   }
-  function lookup(s, node){
+  /* Pengganti pola boleh memuat \u27e6..\u27e7 (mis. "New script \u00b7 \u27e6$1\u27e7"): isi kurungnya diterjemahkan lagi lewat kamus/pola
+     (maks 2 tingkat), untuk teks gabungan yang memuat tanggal atau kata lain. Tidak ketemu -> isi dibiarkan apa adanya. */
+  function lookup(s, node, depth){
     var n = norm(s);
     if (!n) return null;
     if (node && dict['h1:' + n] !== undefined && inH1(node)) return dict['h1:' + n];
     if (dict[n] !== undefined) return dict[n];
     for (var i = 0; i < pats.length; i++){
       var re = pats[i][0];
-      if (re.test(n)) return n.replace(re, pats[i][1]);
+      if (re.test(n)){
+        var out = n.replace(re, pats[i][1]);
+        if (out.indexOf('\u27e6') === -1) return out;
+        var d = depth || 0;
+        return out.replace(/\u27e6([^\u27e7]*)\u27e7/g, function(m, inner){
+          var r = d < 2 ? lookup(inner, null, d + 1) : null;
+          return r == null ? inner : r;
+        });
+      }
     }
     return null;
   }

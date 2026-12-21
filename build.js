@@ -1808,15 +1808,45 @@ function buildI18n() {
     ui = I18N.loadUi(i18nReadJson(path.join(I18N_DIR, 'ui.en.json'), { strings: {}, patterns: [] }));
     tm = I18N.loadTm(i18nReadJson(path.join(I18N_DIR, 'tm.en.json'), { entries: {} }));
   } catch (e) { console.error('\nBUILD GAGAL: kamus terjemahan rusak — ' + e.message); process.exit(1); }
-  const pats = ui.patterns.map((p) => new RegExp(p[0]));
   const readJs = (f, d) => i18nReadJson(path.join(SRC_DIR, 'js', f), d);
   const postDir = path.join(SRC_DIR, 'data', 'posts');
   const postData = fs.existsSync(postDir) ? fs.readdirSync(postDir).filter((f) => f.endsWith('.json')).map((f) => i18nReadJson(path.join(postDir, f), null)) : [];
   const skip = I18N.buildSkipSet({ posts: readJs('posts.json', []), heroes: readJs('heroes.json', []), categories: readJs('categories.json', {}), postData });
 
+  /* Teks yang baru dirangkai JavaScript dari data (tahap 3):
+     - "Kategori <nama>" di Log Update -> pola khusus nama kategori yang benar-benar ada (bukan pola umum "Kategori ...").
+     - Catatan pembaruan (posts.json upd.n, ditulis lewat tool post) -> ikut memori terjemahan seperti teks halaman;
+       yang sudah diterjemahkan masuk kamus antarmuka. Panjangnya dipotong sama seperti floating-menu.js (NOTE_MAX 120). */
+  const postsIdx = readJs('posts.json', []);
+  const rxEsc = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const catNames = new Set();
+  (Array.isArray(postsIdx) ? postsIdx : []).forEach((x) => { if (x && x.cat) catNames.add(I18N.norm(x.cat)); });
+  Object.keys(readJs('categories.json', {}) || {}).forEach((c) => { if (c) catNames.add(I18N.norm(c)); });
+  const catList = Array.from(catNames).filter(Boolean).sort();
+  const allPats = (catList.length ? [['^Kategori (' + catList.map(rxEsc).join('|') + ')$', '$1 Category']] : []).concat(ui.patterns);
+  const pats = allPats.map((p) => new RegExp(p[0]));
+  const NOTE_MAX = 120;
+  const clipNote = (t) => { t = I18N.norm(t); return t.length > NOTE_MAX ? t.slice(0, NOTE_MAX - 1).replace(/\s+$/, '') + '\u2026' : t; };
+  const runtimeStrings = {};
+  const runtimeTexts = [];
+  (Array.isArray(postsIdx) ? postsIdx : []).forEach((x) => {
+    const n = x && x.upd && typeof x.upd.n === 'string' ? I18N.norm(x.upd.n) : '';
+    if (n && runtimeTexts.indexOf(n) === -1) runtimeTexts.push(n);
+  });
+
   const outDir = path.join(OUT_DIR, 'i18n', 'en');
   fs.mkdirSync(path.join(outDir, 'p'), { recursive: true });
-  const uiJson = JSON.stringify({ s: ui.strings, p: ui.patterns });
+  const missing = new Map();
+  runtimeTexts.forEach((t) => {
+    if (ui.strings[t] !== undefined || !I18N.isTranslatable(t, skip)) return;
+    for (let i = 0; i < pats.length; i++) if (pats[i].test(t)) return;
+    if (tm[t] !== undefined) {
+      runtimeStrings[t] = tm[t];
+      const c = clipNote(t);
+      if (c !== t) runtimeStrings[c] = clipNote(tm[t]);
+    } else if (!missing.has(t)) missing.set(t, { raw: t, pages: 1 });
+  });
+  const uiJson = JSON.stringify({ s: Object.assign({}, runtimeStrings, ui.strings), p: allPats });
   const uiHash = contentHash(uiJson);
   fs.writeFileSync(path.join(outDir, 'ui.' + uiHash + '.json'), uiJson, 'utf8');
   I18N_STATE.uiHash = uiHash;
@@ -1828,7 +1858,6 @@ function buildI18n() {
     + 'if(window.fetch&&window.Promise){var g=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};'
     + 'var p=d.getAttribute("data-i18n");window.HZ_I18N.p=Promise.all([g(U),p?g("/i18n/en/p/"+p+".json"):null]);}})();</script>';
 
-  const missing = new Map();
   let pages = 0, withDict = 0, entries = 0;
   const pageFiles = new Set();
   const visit = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {

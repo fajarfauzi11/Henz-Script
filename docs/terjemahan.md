@@ -58,3 +58,19 @@ Catatan: `dist/` ikut dilacak git di repo ini, dan skrip terjemahan menjalankan 
 Workflow membuang perubahan itu sebelum menyimpan; hanya `i18n/tm.en.json` yang di-commit. Hasil terjemahan setiap run juga disimpan
 sebagai artifact `tm-en-<nomor run>` (30 hari). Kalau langkah "Simpan hasil ke repo" gagal: buka halaman run > Artifacts, unduh,
 ekstrak, timpa `i18n/tm.en.json` di repo, lalu commit dan push. Kuota yang sudah terpakai tidak perlu dipakai ulang.
+
+## Tahap 3: teks yang dibuat JavaScript
+
+Teks yang muncul belakangan (dropdown & hasil pencarian, menu ⚙️: Riwayat/Favorit/Log Update/Notifikasi, toast, gerbang download,
+popup premium & Order Script Premium) diterjemahkan oleh pengamat halaman (MutationObserver) memakai `i18n/ui.en.json`:
+
+- `strings`: teks persis seperti tampil -> terjemahan. Satu potongan teks = satu entri. Kalimat yang dipotong oleh `<b>`/`<a>`
+  (mis. "Kami tidak menemukan script untuk kata kunci <b>“x”</b>. Coba ...") ditulis per potongan.
+- `patterns`: untuk teks berangka/bernama, mis. `^Menemukan (\d+) script yang sesuai\.$` -> `Found $1 matching scripts.`
+  Bagian hasil yang diberi ⟦...⟧ diterjemahkan lagi (mis. tanggal di "Script baru · 21 Desember 2026" -> "New script · 21 Dec 2026").
+- "Kategori <nama>" di Log Update: polanya dibuat otomatis saat build dari daftar kategori.
+- Catatan pembaruan dari tool post (`upd.n` di posts.json) ikut diterjemahkan otomatis oleh workflow, sama seperti teks halaman.
+- Isian pengunjung dan pesan yang dikirim ke admin (popup Order Script Premium) diberi `translate="no"` dan tidak pernah diterjemahkan.
+
+Kalau menambah teks baru di JavaScript: tambahkan terjemahannya ke `i18n/ui.en.json` (atau polanya bila memuat angka/nama).
+Teks yang belum ada di kamus tetap tampil dalam Bahasa Indonesia (tidak pernah kosong/rusak). Uji cepat: buka halaman dengan `?lang=en`.

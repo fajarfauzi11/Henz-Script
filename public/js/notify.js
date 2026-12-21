@@ -269,11 +269,19 @@
     var tab = 'info';
 
     function setMsg(t){ msgEl.textContent = t || ''; }
+    /* Isi asli tombol disimpan sebagai node (bukan teks) lalu dipasang kembali: kalau halaman sedang berbahasa Inggris,
+       node itu tetap tercatat oleh mesin terjemahan sehingga bisa dikembalikan ke Indonesia tanpa salah bahasa. */
     function setBusy(on, btn, label){
       busy = on;
       btn.disabled = on;
-      if(on){ btn.setAttribute('data-label', btn.textContent); btn.textContent = label; }
-      else if(btn.getAttribute('data-label')){ btn.textContent = btn.getAttribute('data-label'); btn.removeAttribute('data-label'); }
+      if(on){
+        if(!btn._hzKids) btn._hzKids = Array.prototype.slice.call(btn.childNodes);
+        btn.textContent = label;
+      } else if(btn._hzKids){
+        while(btn.firstChild) btn.removeChild(btn.firstChild);
+        for(var i = 0; i < btn._hzKids.length; i++) btn.appendChild(btn._hzKids[i]);
+        btn._hzKids = null;
+      }
     }
 
     /* Tampilkan blok Tab 1 yang sesuai status */
@@ -358,7 +366,7 @@
         var name = document.createElement('strong');
         name.textContent = String(p.title);
         var when = document.createElement('span');
-        when.textContent = 'Script baru' + (p.date ? ' \u00b7 ' + p.date : '');
+        when.textContent = 'Script baru' + (p.date ? ' \u00b7 ' + p.date : ''); // EN: pola "Script baru · <tanggal>" (ui.en.json)
         body.appendChild(name);
         body.appendChild(when);
         a.appendChild(th);

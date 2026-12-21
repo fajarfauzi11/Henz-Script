@@ -170,7 +170,7 @@
               '<a class="hz-po-cb hz-po-tg" id="hz-po-tg" href="#" target="_blank" rel="noopener">' + SVG_TG + 'Telegram</a>' +
             '</div>' +
             '<p class="hz-po-unsure" id="hz-po-unsure"></p>' +
-            '<div class="hz-po-msg" id="hz-po-msg"></div>' +
+            '<div class="hz-po-msg" id="hz-po-msg" translate="no"></div>' + /* pesan yang benar-benar terkirim ke admin: tidak diterjemahkan */
           '</div>' +
         '</div>' +
         /* Bar bawah langkah 1 (selalu terlihat) */
@@ -255,7 +255,8 @@
     if(st.step === 2){
       var tot = totalText(), rows = [[t.hero, clean(st.hero)], [t.rep, clean(st.rep)], [t.sOrig, st.orig ? t.yes : t.no], [t.sFix, st.fix ? t.yes : t.no]];
       E['back-t'].textContent = t.back;
-      E.sum.innerHTML = rows.map(function(r){ return '<div><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join('') +
+      /* Isian pembeli (nama hero/skin) tidak pernah diterjemahkan (translate="no"); label barisnya boleh. */
+      E.sum.innerHTML = rows.map(function(r, k){ return '<div><span>' + esc(r[0]) + '</span><span' + (k < 2 ? ' translate="no"' : '') + '>' + esc(r[1]) + '</span></div>'; }).join('') +
         '<div class="hz-po-sumt"><span>' + esc(t.total) + '</span><span>' + esc(tot) + '</span></div>';
       E.pay.textContent = t.pay;
       var steps = t.steps(esc(tot)).map(function(s, k){ return '<p class="hz-po-st"><span class="hz-po-n">' + (k + 1) + '</span><span>' + s + '</span></p>'; });
