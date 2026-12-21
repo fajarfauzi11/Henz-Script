@@ -21,7 +21,14 @@
   if (!CFG || !CFG.ui) return;               // halaman tanpa skrip <head> (mis. offline.html): fitur tidak aktif
 
   function norm(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
-  function getLang(){ try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'id'; } catch(e){ return 'id'; } }
+  /* Pilihan tersimpan (dipilih pengunjung) menang; kalau belum ada, pakai tebakan otomatis dari skrip <head> (CFG.auto, hanya
+     saat HZ_I18N=1). Tebakan tidak pernah disimpan, jadi begitu pengunjung memilih ID/EN, pilihannya yang dipakai seterusnya. */
+  function getLang(){
+    var v = null;
+    try { v = localStorage.getItem(KEY); } catch(e){}
+    if (v === 'en' || v === 'id') return v;
+    return CFG.auto === 'en' ? 'en' : 'id';
+  }
   function saveLang(l){ try { localStorage.setItem(KEY, l); } catch(e){} }
   function reveal(){ root.classList.remove('hz-tr-wait'); }
 

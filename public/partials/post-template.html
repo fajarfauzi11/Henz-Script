@@ -964,6 +964,19 @@ function hzAbSegMiniInit(){
 if(document.readyState !== 'loading') hzAbSegMiniInit();
 else document.addEventListener('DOMContentLoaded', hzAbSegMiniInit);
 window.addEventListener('resize', hzAbSegMiniInit);
+/* Lebar tombol (Pasif/Skill/Ultimate) bisa berubah setelah halaman tampil — terjemahan ID/EN, font selesai dimuat,
+   blok skill dibuka: ukur ulang pill setiap kali ukuran tombolnya berubah. */
+(function(){
+  if(!window.ResizeObserver) return;
+  var pending = false;
+  var ro = new ResizeObserver(function(){
+    if(pending) return;
+    pending = true;
+    requestAnimationFrame(function(){ pending = false; hzAbSegMiniInit(); });
+  });
+  function watch(){ document.querySelectorAll('.hz-ab-seg-mini .hz-ab-seg-item').forEach(function(b){ ro.observe(b); }); }
+  if(document.readyState !== 'loading') watch(); else document.addEventListener('DOMContentLoaded', watch);
+})();
 
 function hzAbMiniSwitch(btn){
   var seg = btn.closest('.hz-ab-seg-mini');

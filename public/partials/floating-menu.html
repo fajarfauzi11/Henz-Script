@@ -18,7 +18,9 @@
     </button>
     <div class="hz-fm-item hz-fm-item-lang" id="hz-fm-lang" role="group" aria-label="Bahasa">
       <span class="hz-fm-item-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
-      <span class="hz-fm-item-label">Bahasa</span>
+      <!-- Label sengaja dibalik: saat situs berbahasa Indonesia tampil "Language", saat Inggris tampil "Bahasa", supaya pengunjung
+           yang tidak paham bahasa yang sedang tampil tetap mengenali baris ini. Dipilih CSS dari html[lang]; translate="no". -->
+      <span class="hz-fm-item-label"><span class="hz-fm-lang-lbl hz-fm-lang-lbl--id" translate="no" lang="en">Language</span><span class="hz-fm-lang-lbl hz-fm-lang-lbl--en" translate="no" lang="id">Bahasa</span></span>
       <span class="hz-fm-lang" translate="no">
         <button type="button" data-hz-lang="id" aria-pressed="true" aria-label="Bahasa Indonesia">ID</button>
         <button type="button" data-hz-lang="en" aria-pressed="false" aria-label="English">EN</button>

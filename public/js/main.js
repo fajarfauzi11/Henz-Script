@@ -356,6 +356,12 @@ if(seg&&pill){
     var activeBtn=seg.querySelector('.hz-seg-item.active');
     if(activeBtn)movePill(activeBtn);
   });});
+  /* Lebar tombol bisa berubah setelah halaman tampil (terjemahan ID/EN, font selesai dimuat, layar diputar):
+     ukur ulang pill setiap kali ukuran tombol berubah. */
+  if(window.ResizeObserver){
+    var segRo=new ResizeObserver(function(){var a=seg.querySelector('.hz-seg-item.active');if(a)movePill(a);});
+    items.forEach(function(b){segRo.observe(b);});
+  }
 }
 
 /* View Count — hzSlugFromUrl & hzFormatViewCount sekarang dari window.hzCard (card-template.js) */

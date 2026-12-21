@@ -74,3 +74,11 @@ popup premium & Order Script Premium) diterjemahkan oleh pengamat halaman (Mutat
 
 Kalau menambah teks baru di JavaScript: tambahkan terjemahannya ke `i18n/ui.en.json` (atau polanya bila memuat angka/nama).
 Teks yang belum ada di kamus tetap tampil dalam Bahasa Indonesia (tidak pernah kosong/rusak). Uji cepat: buka halaman dengan `?lang=en`.
+
+## Bahasa awal pengunjung & label menu
+
+- Pengunjung yang belum pernah memilih ID/EN mendapat tebakan otomatis (hanya saat `HZ_I18N=1`, dihitung di browser, tidak disimpan):
+  bahasa browser Indonesia/Melayu/Jawa/Sunda -> ID; zona waktu Indonesia (WIB/WITA/WIT) -> ID apa pun bahasa browsernya;
+  bot mesin pencari (Googlebot, Lighthouse, dll.) -> ID supaya indeks Google tetap versi Indonesia; selain itu (mis. Tagalog, Inggris di luar Indonesia) -> EN.
+  Begitu pengunjung menekan ID atau EN di menu (atau membuka `?lang=id` / `?lang=en`), pilihannya disimpan dan selalu menang.
+- Label baris di menu ⚙️ sengaja dibalik: mode Indonesia menampilkan "Language", mode Inggris menampilkan "Bahasa".

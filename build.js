@@ -1851,9 +1851,20 @@ function buildI18n() {
   fs.writeFileSync(path.join(outDir, 'ui.' + uiHash + '.json'), uiJson, 'utf8');
   I18N_STATE.uiHash = uiHash;
   const uiUrl = '/i18n/en/ui.' + uiHash + '.json';
+  /* Tebakan bahasa otomatis (hanya bila HZ_I18N=1 dan pengunjung belum pernah memilih ID/EN; tidak disimpan):
+     bahasa browser Indonesia/Melayu/Jawa/Sunda -> ID; zona waktu Indonesia (WIB/WITA/WIT) -> ID apa pun bahasa browsernya;
+     bot/crawler (Googlebot, Lighthouse, dll.) -> ID supaya mesin pencari tetap mengindeks versi Indonesia; selain itu -> EN. */
+  const autoFn = 'function(){try{var n=navigator,u=n.userAgent||"";'
+    + 'if(/bot|crawl|spider|slurp|lighthouse|headless|pagespeed|google-inspectiontool|mediapartners|facebookexternalhit/i.test(u))return"id";'
+    + 'var l=n.languages&&n.languages.length?n.languages:[n.language||""],i,b;'
+    + 'for(i=0;i<l.length;i++){b=String(l[i]).toLowerCase().split("-")[0];if(/^(id|in|ms|jv|su)$/.test(b))return"id"}'
+    + 'var z="";try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}'
+    + 'if(/^Asia\\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(z)||!String(l[0]||""))return"id";return"en"}catch(e){return"id"}}';
   const initTag = '<style id="hz-i18n-css">html.hz-tr-wait body{visibility:hidden!important}</style>'
-    + '<script id="hz-i18n-init">(function(){var d=document.documentElement,U=\'' + uiUrl + '\';window.HZ_I18N={ui:U};'
-    + 'try{var q=/[?&]lang=(en|id)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hz_lang",q[1]);if(localStorage.getItem("hz_lang")!=="en")return;}catch(e){return;}'
+    + '<script id="hz-i18n-init">(function(){var d=document.documentElement,U=\'' + uiUrl + '\',L=null;window.HZ_I18N={ui:U};'
+    + 'try{var q=/[?&]lang=(en|id)(?:&|#|$)/.exec(location.search);if(q)localStorage.setItem("hz_lang",q[1]);L=localStorage.getItem("hz_lang");}catch(e){}'
+    + (I18N_ON ? 'if(L!=="en"&&L!=="id"){L=(' + autoFn + ')();window.HZ_I18N.auto=L;}' : '')
+    + 'if(L!=="en")return;'
     + 'd.classList.add("hz-tr-wait");setTimeout(function(){d.classList.remove("hz-tr-wait")},2500);'
     + 'if(window.fetch&&window.Promise){var g=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};'
     + 'var p=d.getAttribute("data-i18n");window.HZ_I18N.p=Promise.all([g(U),p?g("/i18n/en/p/"+p+".json"):null]);}})();</script>';

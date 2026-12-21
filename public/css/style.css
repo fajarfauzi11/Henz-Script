@@ -964,6 +964,10 @@ html.hz-fm-lock{overflow:hidden}
 .hz-fm-item-lang{display:none;cursor:default}
 html[lang="en"] .hz-fm-panel{width:280px}  /* label Inggris lebih panjang ("Notifications" + status) */
 html[data-i18n-on] .hz-fm-item-lang{display:flex}
+/* Label baris Bahasa dibalik (lihat floating-menu.html): Indonesia -> "Language", Inggris -> "Bahasa" */
+.hz-fm-lang-lbl--en{display:none}
+html[lang="en"] .hz-fm-lang-lbl--id{display:none}
+html[lang="en"] .hz-fm-lang-lbl--en{display:inline}
 .hz-fm-item-lang:active{background:transparent}
 @media(hover:hover){.hz-fm-item-lang:hover{background:transparent}}
 .hz-fm-lang{display:inline-flex;align-items:center;flex-shrink:0;gap:2px;padding:2px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7}
