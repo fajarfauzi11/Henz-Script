@@ -35,6 +35,29 @@
     return String(raw==null?'':raw).replace(/\s+/g,' ').trim().slice(0,40);
   }
 
+  /* Urutan "terbaru" situs = berdasarkan field date di posts.json (tanggal yang tampil di kartu; ikut berubah saat post
+     diperbarui lewat tool), BUKAN id. Format bervariasi: "8 Nov 2026", "07 Dec 2026", "20 Juni 2026", "Update 8 Sep 2026".
+     hzPostDay -> angka yyyymmdd (0 bila tidak terbaca, jadi turun ke paling bawah). Hari yang sama: id lebih besar duluan
+     (tanggal tidak punya jam). Dipakai bersama oleh build.js (halaman hero/kategori/semua, Skin Lain) dan browser
+     (beranda, pencarian), jadi aturannya cuma satu. Terlama = kebalikan persis dari Terbaru. */
+  var MONTH_NUM={jan:1,januari:1,feb:2,februari:2,mar:3,maret:3,apr:4,april:4,mei:5,may:5,jun:6,juni:6,june:6,jul:7,juli:7,july:7,agu:8,agt:8,agustus:8,aug:8,august:8,sep:9,sept:9,september:9,okt:10,oktober:10,oct:10,october:10,nov:11,november:11,des:12,desember:12,dec:12,december:12};
+  function hzPostDay(str){
+    var t=String(str||'').replace(/^\s*update\s*/i,'').trim().split(/\s+/);
+    if(t.length!==3||!/^\d{1,2}$/.test(t[0])||!/^\d{4}$/.test(t[2]))return 0;
+    var mo=MONTH_NUM[t[1].toLowerCase().replace(/\./g,'')];
+    var d=parseInt(t[0],10);
+    if(!mo||d<1||d>31)return 0;
+    return parseInt(t[2],10)*10000+mo*100+d;
+  }
+  function hzCompareNewest(a,b){
+    a=a||{};b=b||{};
+    return (hzPostDay(b.date)-hzPostDay(a.date))||((Number(b.id)||0)-(Number(a.id)||0));
+  }
+  /* Salinan baru yang sudah diurutkan (array asli tidak diubah). */
+  function hzSortNewest(list){
+    return (Array.isArray(list)?list:[]).slice().sort(hzCompareNewest);
+  }
+
   function hzSlugFromUrl(url){
     return (url||'').replace(/^.*\/post\//,'').replace(/\.html$/,'').replace(/\/+$/,'');
   }
@@ -82,7 +105,10 @@
     hzShortDate:hzShortDate,
     hzFormatViewCount:hzFormatViewCount,
     hzSlugFromUrl:hzSlugFromUrl,
-    hzBadgeText:hzBadgeText
+    hzBadgeText:hzBadgeText,
+    hzPostDay:hzPostDay,
+    hzCompareNewest:hzCompareNewest,
+    hzSortNewest:hzSortNewest
   };
 
   if(typeof module!=='undefined'&&module.exports){

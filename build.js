@@ -190,7 +190,20 @@ function parseIdDate(str) {
 }
 
 /* Desain card script dipusatkan di public/js/card-template.js (dipakai juga oleh browser lewat window.hzCard) */
-const { hzBuildCard, hzSlugFromUrl, hzFormatViewCount, hzBadgeText } = require(path.join(SRC_DIR, 'js', 'card-template.js'));
+const { hzBuildCard, hzSlugFromUrl, hzFormatViewCount, hzBadgeText, hzPostDay, hzCompareNewest, hzSortNewest } = require(path.join(SRC_DIR, 'js', 'card-template.js'));
+/* Pill urutan (Terbaru / Terlama / Nama) di kanan judul "Koleksi Script" halaman hero & kategori. Kartu sudah dicetak urut terbaru
+   (hzSortNewest); pill hanya menyusun ulang kartu yang ada di browser (main.js: [data-col-sort]). Kurang dari 2 script: tidak ditampilkan. */
+function buildSortPills(count) {
+  if (count < 2) return '';
+  const pill = (key, label, on) => '<button type="button" class="hz-col-pill" data-sort="' + key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
+  return '<div class="hz-col-sort" role="group" aria-label="Urutkan script" data-col-sort>'
+    + pill('new', 'Terbaru', true) + pill('old', 'Terlama', false) + pill('az', 'Nama', false) + '</div>';
+}
+/* Peringatan build (tidak menggagalkan): tanggal post yang tidak terbaca ikut turun ke paling bawah urutan Terbaru. */
+function warnUnreadableDates(posts) {
+  const bad = (posts || []).filter((p) => p && !hzPostDay(p.date)).map((p) => (p.id != null ? p.id : '?') + ' "' + (p.date || '') + '"');
+  if (bad.length) console.warn('PERINGATAN urutan: ' + bad.length + ' post di posts.json tanggalnya tidak terbaca (masuk paling bawah): ' + bad.slice(0, 10).join(', '));
+}
 /* Angka view yang dicetak langsung di HTML (dari snapshot). viewKey = "<id>:<slug>" persis seperti kunci di api/view.js dan hzViewKey() di main.js.
    undefined bila snapshot tidak tersedia: kartu tetap "-" dan JS mengisinya dari /api/view seperti biasa. */
 function viewKey(id, slug) { return id + ':' + String(slug || '').trim().replace(/[^a-zA-Z0-9-_]/g, '').slice(0, 80); }
@@ -535,7 +548,7 @@ function generateHeroPages() {
     const slug = slugify(h.name);
     if (!slug) return;
     const heroKey = (h.name || '').toLowerCase();
-    const matched = (postsByHeroName[heroKey] || []).concat(postsByFirstWord[heroKey] || []);
+    const matched = hzSortNewest((postsByHeroName[heroKey] || []).concat(postsByFirstWord[heroKey] || []));
 
     // Saran pill: cari SEMUA hero lain dgn role (atau role2) yg overlap & SUDAH punya script.
     // Tidak di-slice ke 3 di sini — semua kandidat disimpan sbg data (JSON), lalu 3 dipilih ACAK
@@ -584,6 +597,7 @@ function generateHeroPages() {
       .split('{{HERO_ROLE_LABEL_UPPER}}').join(escHtml(role.label).toUpperCase())
       .split('{{ROLE_ICON}}').join(role.icon)
       .split('{{POST_COUNT}}').join(String(matched.length))
+      .split('{{SORT_PILLS}}').join(buildSortPills(matched.length))
       .split('{{POSTS_HTML}}').join(postsHtml)
       .split('{{GRID_LIMIT_CLASS}}').join(gridLimitClass)
       .split('{{LOADMORE_HTML}}').join(loadmoreHtml)
@@ -618,6 +632,7 @@ function generateCategoryPages() {
     ? JSON.parse(fs.readFileSync(categoriesPath, 'utf8'))
     : {};
   const EXCLUDED_CATS = ['Category', 'Community', 'Social'];
+  warnUnreadableDates(posts);
 
   const postsByCat = {};
   posts.forEach((p) => {
@@ -633,7 +648,7 @@ function generateCategoryPages() {
   Object.keys(postsByCat).forEach((catName) => {
     const slug = slugify(catName);
     if (!slug) return;
-    const matched = postsByCat[catName];
+    const matched = hzSortNewest(postsByCat[catName]);
     const postsHtml = matched.length
       ? matched.map(cardWithViews).join('\n')
       : '<div class="hz-cp-empty">Belum ada script untuk kategori ini.</div>';
@@ -646,6 +661,7 @@ function generateCategoryPages() {
       .split('{{CATEGORY_NAME}}').join(escHtml(catName))
       .split('{{CATEGORY_AVATAR}}').join(avatarHtml)
       .split('{{POST_COUNT}}').join(String(matched.length))
+      .split('{{SORT_PILLS}}').join(buildSortPills(matched.length))
       .split('{{POSTS_HTML}}').join(postsHtml)
       .split('{{GRID_LIMIT_CLASS}}').join(gridLimitClass)
       .split('{{LOADMORE_HTML}}').join(loadmoreHtml)
@@ -658,7 +674,7 @@ function generateCategoryPages() {
   });
 
   // Halaman "Semua" — seluruh post lintas kategori (dikecualikan cat internal)
-  const allMatched = posts.filter((p) => !p.cat || EXCLUDED_CATS.indexOf(p.cat) === -1);
+  const allMatched = hzSortNewest(posts.filter((p) => !p.cat || EXCLUDED_CATS.indexOf(p.cat) === -1));
   const allPostsHtml = allMatched.length
     ? allMatched.map(cardWithViews).join('\n')
     : '<div class="hz-cp-empty">Belum ada script.</div>';
@@ -667,6 +683,7 @@ function generateCategoryPages() {
     .split('{{CATEGORY_NAME}}').join('Semua')
     .split('{{CATEGORY_AVATAR}}').join(buildCategoryAvatarHtml('Semua', 'S', CATEGORY_LOGOS))
     .split('{{POST_COUNT}}').join(String(allMatched.length))
+    .split('{{SORT_PILLS}}').join(buildSortPills(allMatched.length))
     .split('{{POSTS_HTML}}').join(allPostsHtml)
     .split('{{GRID_LIMIT_CLASS}}').join(allLoadMore.gridLimitClass)
     .split('{{LOADMORE_HTML}}').join(allLoadMore.loadmoreHtml)
@@ -1216,7 +1233,7 @@ function injectSeoMetaAll() {
     posts.forEach((p) => {
       const k = keyFn(p);
       if (!k || !p.thumb || !/^https:\/\//i.test(p.thumb)) return;
-      if (!m[k] || (Number(p.id) || 0) > (Number(m[k].id) || 0)) m[k] = p;
+      if (!m[k] || hzCompareNewest(p, m[k]) < 0) m[k] = p; // post dengan tanggal terbaru (sama hari: id terbesar)
     });
     return m;
   };
@@ -1312,7 +1329,7 @@ function buildRelatedSection(id, title, moreHref, list) {
 }
 function buildRelatedHtml(entry, postsArr) {
   if (!entry || !postsArr || !postsArr.length) return '';
-  const byNewest = (a, b) => (b.id || 0) - (a.id || 0);
+  const byNewest = hzCompareNewest; // tanggal terbaru dulu (sama hari: id terbesar), sama dengan urutan situs
   const others = postsArr.filter((p) => p && p.url && p.url !== entry.url);
   const sections = [];
   let heroList = [];

@@ -277,6 +277,9 @@ function hzFetchPosts(cb){
       var list=Array.isArray(d)?d:[];
       try{if(window.hzNotifySync)window.hzNotifySync(list);}catch(e){} /* notify.js: perbarui titik merah lonceng tanpa request tambahan */
       try{if(window.hzLogSync)window.hzLogSync(list);}catch(e){} /* floating-menu.js: penanda "Baru" Log Update tanpa request tambahan */
+      /* Urutan situs = tanggal terbaru (field date; sama hari: id terbesar), bukan urutan baris di posts.json.
+         Notifikasi & Log Update di atas tetap memakai id/upd mereka sendiri. Aturan di card-template.js (hzSortNewest). */
+      if(window.hzCard&&window.hzCard.hzSortNewest)list=window.hzCard.hzSortNewest(list);
       cb(list);
     })
     .catch(function(){cb([]);});
@@ -716,7 +719,8 @@ if(document.getElementById('hz-search-heading')){
       var list=results.filter(function(e){return !state.cat||e.cat===state.cat;});
       list.sort(function(a,b){
         if(state.sort==='az')return (a.title||'').localeCompare(b.title||'');
-        return state.sort==='old'?(a.id||0)-(b.id||0):(b.id||0)-(a.id||0);
+        var c=window.hzCard.hzCompareNewest(a,b); /* tanggal, bukan id (sama dengan urutan situs) */
+        return state.sort==='old'?-c:c;
       });
       svCountEl.style.display='block';
       svCountEl.textContent='Menemukan '+list.length+' script yang sesuai.';
@@ -1140,20 +1144,64 @@ function hzDhInit(heroes){
    nambah HZ_CP_BATCH card (override display inline, menang atas rule CSS),
    tombol tetap tampil selama masih ada card yang disembunyikan. */
 var HZ_CP_BATCH=20;
+/* Jumlah kartu yang terlihat disimpan di data-cp-shown pada grid (bukan variabel lokal), supaya pill urutan
+   (di bawah) bisa menyusun ulang kartu tanpa mengubah berapa banyak yang sedang terlihat. Dihitung ulang
+   dari urutan DOM saat ini: kartu ke-21..shown dipaksa tampil (inline flex), sisanya ikut aturan CSS. */
+function hzCpApplyVisible(grid){
+  if(!grid.classList.contains('hz-cp-limited'))return;
+  var cards=grid.querySelectorAll('.hz-card');
+  var shown=parseInt(grid.getAttribute('data-cp-shown'),10)||HZ_CP_BATCH;
+  for(var i=0;i<cards.length;i++){cards[i].style.display=(i>=HZ_CP_BATCH&&i<shown)?'flex':'';}
+}
 document.querySelectorAll('[data-cp-loadmore]').forEach(function(btn){
   var wrap=btn.closest('.hz-cp-loadmore-wrap');
   var grid=wrap?wrap.previousElementSibling:null;
   if(!grid||!grid.classList.contains('hz-cp-grid'))return;
-  var cards=grid.querySelectorAll('.hz-card');
-  var shown=HZ_CP_BATCH;
+  grid.setAttribute('data-cp-shown',String(HZ_CP_BATCH));
   btn.addEventListener('click',function(){
-    var next=Math.min(shown+HZ_CP_BATCH,cards.length);
-    for(var i=shown;i<next;i++){cards[i].style.display='flex';}
-    shown=next;
-    if(shown>=cards.length){
+    var total=grid.querySelectorAll('.hz-card').length;
+    var shown=Math.min((parseInt(grid.getAttribute('data-cp-shown'),10)||HZ_CP_BATCH)+HZ_CP_BATCH,total);
+    grid.setAttribute('data-cp-shown',String(shown));
+    hzCpApplyVisible(grid);
+    if(shown>=total){
       grid.classList.remove('hz-cp-limited');
       wrap.remove();
     }
+  });
+});
+
+/* Pill urutan "Koleksi Script" (halaman hero & kategori, dibuat build.js: buildSortPills).
+   Kartu dicetak build sudah urut Terbaru, jadi: Terbaru = urutan awal, Terlama = kebalikannya persis,
+   Nama = A-Z menurut judul kartu (judul sama: tetap urutan Terbaru). Hanya memindahkan kartu yang sudah ada
+   (tanpa request), lalu jumlah kartu yang terlihat (Lihat Lebih Banyak) dipertahankan. */
+document.querySelectorAll('[data-col-sort]').forEach(function(group){
+  var head=group.closest('.hz-col-head');
+  var grid=head?head.nextElementSibling:null;
+  while(grid&&!grid.classList.contains('hz-cp-grid'))grid=grid.nextElementSibling;
+  if(!grid)return;
+  var base=Array.prototype.filter.call(grid.children,function(c){return c.classList.contains('hz-card');});
+  if(base.length<2)return;
+  var names=base.map(function(c){var t=c.querySelector('.hz-card-title');return t?(t.textContent||'').trim():'';});
+  var cur='new';
+  group.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('.hz-col-pill'):null;
+    if(!b||!group.contains(b))return;
+    var key=b.getAttribute('data-sort');
+    if(!key||key===cur)return;
+    cur=key;
+    Array.prototype.forEach.call(group.querySelectorAll('.hz-col-pill'),function(p){p.setAttribute('aria-pressed',p===b?'true':'false');});
+    var order;
+    if(key==='old'){order=base.slice().reverse();}
+    else if(key==='az'){
+      var idx=base.map(function(c,i){return i;});
+      idx.sort(function(x,y){return names[x].localeCompare(names[y],'id',{sensitivity:'base',numeric:true})||x-y;});
+      order=idx.map(function(i){return base[i];});
+    }
+    else{order=base.slice();}
+    var frag=document.createDocumentFragment();
+    order.forEach(function(c){frag.appendChild(c);});
+    grid.appendChild(frag);
+    hzCpApplyVisible(grid);
   });
 });
 

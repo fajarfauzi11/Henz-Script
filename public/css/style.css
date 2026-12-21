@@ -347,17 +347,17 @@ body.page-home .henz-page{padding-top:90px}
 .hz-sv-note{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fffbea;border:1px solid #f1e3a8;font-size:13px;line-height:1.5;color:#18181b;font-family:'Manrope',sans-serif}
 .hz-sv-note svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;fill:none;stroke:#c62828;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hz-sv-note a{color:#c62828;font-weight:800;text-decoration:underline}
-.hz-sv-chips{display:flex;gap:8px;margin-top:14px;padding-bottom:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hz-sv-chips{display:flex;gap:6px;margin-top:14px;padding-bottom:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hz-sv-chips::-webkit-scrollbar{display:none}
 .hz-sv-chips[hidden],.hz-sv-sort[hidden]{display:none}
-.hz-sv-chip{flex-shrink:0;height:44px;padding:0 16px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font:700 13px 'Manrope',sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
+.hz-sv-chip{flex-shrink:0;height:32px;padding:0 13px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font:700 12.5px 'Manrope',sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
 .hz-sv-chip[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
 .hz-sv-chip:focus-visible,.hz-sv-sort select:focus-visible{outline:2px solid #e53232;outline-offset:2px}
 .hz-sv-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px}
 .hz-sv-meta .hz-sh-count{margin:0}
 .hz-sv-sort{position:relative;display:inline-flex;color:#52525b}
-.hz-sv-sort::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.hz-sv-sort select{-webkit-appearance:none;appearance:none;height:44px;padding:0 38px 0 16px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font:700 13px 'Manrope',sans-serif;cursor:pointer}
+.hz-sv-sort::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.hz-sv-sort select{-webkit-appearance:none;appearance:none;height:32px;padding:0 30px 0 13px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font:700 12.5px 'Manrope',sans-serif;cursor:pointer}
 .hz-sv-empty-dym{margin:18px 0 0;font-size:14px;color:#52525b}
 .hz-sv-empty-dym .hz-sv-empty-tip--main{margin-left:6px;background:#111;border-color:#111;color:#fff;font-size:13.5px}
 @media(hover:hover) and (pointer:fine){.hz-sv-empty-dym .hz-sv-empty-tip--main:hover{background:#e53232;border-color:#e53232;color:#fff}}
@@ -796,6 +796,19 @@ body.page-hero .henz-page{padding-top:35px;padding-bottom:0}
 .hz-cath-initial{width:75px;height:75px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#bbb;font-family:'Manrope',sans-serif;background:#ececec;border-radius:12px}
 .hz-cath-section-title{max-width:1080px;margin:0 auto;font-size:17px;font-weight:800;color:#111;font-family:'Manrope',sans-serif}
 .hz-cath-divider{max-width:1080px;margin:10px auto 18px;height:1px;background:#ececec}
+/* Baris judul "Koleksi Script" + pill urutan (Terbaru / Terlama / Nama) di kanan — halaman hero & kategori */
+.hz-col-head{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
+.hz-col-head .hz-cath-section-title,.hz-col-head .hz-heroh-section-title{margin:0;max-width:none}
+.hz-col-sort{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.hz-col-pill{height:28px;padding:0 12px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#52525b;font:700 12px/1 'Manrope',sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
+.hz-col-pill[aria-pressed="true"]{background:#111;border-color:#111;color:#fff;cursor:default}
+@media(hover:hover) and (pointer:fine){.hz-col-pill[aria-pressed="false"]:hover{border-color:#a1a1aa;color:#18181b}}
+.hz-col-pill:focus-visible{outline:2px solid #e53232;outline-offset:2px}
+.hz-col-pill:focus:not(:focus-visible){outline:none}
+@media(max-width:480px){.hz-col-head{gap:8px}.hz-col-sort{gap:5px}.hz-col-pill{height:27px;padding:0 10px;font-size:11.5px}}
+@media(max-width:360px){.hz-col-head{gap:6px}.hz-col-head .hz-cath-section-title,.hz-col-head .hz-heroh-section-title{font-size:15px}.hz-col-sort{gap:4px}.hz-col-pill{height:26px;padding:0 7px;font-size:11px}}
+@media(max-width:340px){.hz-col-head .hz-cath-section-title,.hz-col-head .hz-heroh-section-title{font-size:14px}.hz-col-pill{padding:0 6px}}
+@media(prefers-reduced-motion:reduce){.hz-col-pill{transition:none!important}}
 @media(max-width:600px){.hz-cath-avatar-wrap{max-width:80px}.hz-cath-initial{width:60px;height:60px}.hz-cath-name{font-size:20px}}
 /* Desktop: sama seperti hero detail — perkecil card & hentikan stretch info supaya rapat kiri */
 @media(min-width:901px){
@@ -1265,6 +1278,9 @@ html[data-theme="dark"] .hz-heroh-count,html[data-theme="dark"] .hz-cath-count{c
 html[data-theme="dark"] .hz-heroh-avatar-wrap{background:var(--hz-surface-3);box-shadow:0 8px 20px rgba(0,0,0,.5)}
 html[data-theme="dark"] .hz-cath-initial{background:var(--hz-surface-3)}
 html[data-theme="dark"] .hz-heroh-divider,html[data-theme="dark"] .hz-cath-divider{background:var(--hz-line)}
+html[data-theme="dark"] .hz-col-pill{background:var(--hz-surface-2);border-color:var(--hz-ctl);color:var(--hz-text-3)}
+html[data-theme="dark"] .hz-col-pill[aria-pressed="true"]{background:var(--hz-btn-hi);border-color:var(--hz-btn-hi);color:#111}
+@media(hover:hover) and (pointer:fine){html[data-theme="dark"] .hz-col-pill[aria-pressed="false"]:hover{border-color:var(--hz-text-4);color:var(--hz-text)}}
 /* ---- 404 ---- */
 html[data-theme="dark"] .hz-404-badge{background:rgba(229,50,50,.14);border-color:rgba(229,50,50,.38);color:var(--hz-red-text)}
 html[data-theme="dark"] .hz-404-desc{color:var(--hz-text-3)}
