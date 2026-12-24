@@ -135,6 +135,7 @@ function makeAppBundle() {
   const mainSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'main.js'), 'utf8');
   const floatingMenuSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'floating-menu.js'), 'utf8');
   const notifySrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'notify.js'), 'utf8');
+  const ordersSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'orders.js'), 'utf8');
   const orderSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'premium-order.js'), 'utf8');
   const i18nSrc = fs.readFileSync(path.join(SRC_DIR, 'js', 'i18n.js'), 'utf8');
   /* Menu melayang + riwayat script (floating-menu.js) ditaruh paling akhir; ';' pemisah mencegah
@@ -150,9 +151,10 @@ function makeAppBundle() {
   const prolog = "window.hzDataUrl=function(f){var d=window.HZ_DV;return '/js/'+f+'?'+(d&&d[f]?'v='+d[f]:'t='+Date.now());};\n" +
     "window.hzDataCdnUrl=function(f){var b=window.HZ_DC,d=window.HZ_DV;return b&&d&&d[f]?b+f.replace(/\\.json$/,'.'+d[f]+'.json'):'';};\n" +
     "window.hzFetchData=function(f){var c=window.hzDataCdnUrl(f);if(!c)return fetch(window.hzDataUrl(f));return fetch(c).then(function(r){if(!r.ok)throw new Error('cdn');return r.clone().json().then(function(){return r;});}).catch(function(){return fetch(window.hzDataUrl(f));});};\n";
+  /* Pesanan Saya (orders.js: riwayat order + kirim ke /api/order) harus SEBELUM premium-order.js yang memakainya (window.hzOrders). */
   /* Order Script Premium (premium-order.js: tombol mahkota header + popup order) paling akhir, dipisah ';' juga. */
   /* Terjemahan Inggris (i18n.js) paling akhir: pengamat perubahannya ikut menerjemahkan teks yang dibuat skrip lain. */
-  return prolog + cardTemplateSrc + '\n' + mainSrc + '\n;\n' + floatingMenuSrc + '\n;\n' + notifySrc + '\n;\n' + orderSrc + '\n;\n' + i18nSrc;
+  return prolog + cardTemplateSrc + '\n' + mainSrc + '\n;\n' + floatingMenuSrc + '\n;\n' + notifySrc + '\n;\n' + ordersSrc + '\n;\n' + orderSrc + '\n;\n' + i18nSrc;
 }
 /* Dihitung SEKALI sebelum halaman ditulis (HTML disuntik ?v= saat copyRecursive), dari sumber yang akan dipakai dist. */
 function computeAssetVersions() {
@@ -171,7 +173,23 @@ function buildAppBundle() {
   const jsOutDir = path.join(OUT_DIR, 'js');
   fs.mkdirSync(jsOutDir, { recursive: true });
   fs.writeFileSync(path.join(jsOutDir, 'app.js'), bundle, 'utf8');
-  console.log('built: js/app.js (gabungan card-template.js + main.js + floating-menu.js + notify.js + premium-order.js + i18n.js, ' + bundle.length + ' bytes)');
+  console.log('built: js/app.js (gabungan card-template.js + main.js + floating-menu.js + notify.js + orders.js + premium-order.js + i18n.js, ' + bundle.length + ' bytes)');
+}
+/* Harga order custom untuk server (functions/api/order.js): disalin dari CFG.price di public/js/premium-order.js ke dist/js/premium-price.json,
+   jadi harga cukup diubah di SATU tempat. Build gagal bila bagian itu tidak terbaca, supaya admin tidak pernah menerima total yang salah. */
+function buildPremiumPrice() {
+  const src = fs.readFileSync(path.join(SRC_DIR, 'js', 'premium-order.js'), 'utf8');
+  const m = /\n\s*price:\s*(\{\s*idr:\s*\{[^{}]*\}\s*,\s*eur:\s*\{[^{}]*\}\s*\})/.exec(src);
+  let p = null;
+  try { p = m && Function('"use strict";return (' + m[1] + ')')(); } catch (e) { p = null; }
+  const ok = (c) => c && Number.isInteger(c.base) && c.base > 0 && Number.isInteger(c.add) && c.add >= 0;
+  if (!p || !ok(p.idr) || !ok(p.eur)) {
+    console.error('\nBUILD GAGAL: CFG.price di public/js/premium-order.js tidak terbaca (butuh idr dan eur berisi base dan add berupa bilangan bulat).');
+    process.exit(1);
+  }
+  const out = { idr: { base: p.idr.base, add: p.idr.add } };
+  fs.writeFileSync(path.join(OUT_DIR, 'js', 'premium-price.json'), JSON.stringify(out), 'utf8');
+  console.log('built: js/premium-price.json ' + JSON.stringify(out));
 }
 /* Batas card yang langsung tampil di detail hero & kategori skin sebelum "Lihat Lebih Banyak" */
 const CP_LOADMORE_LIMIT = 20;
@@ -455,6 +473,7 @@ console.log(VIEWS.ok
   : 'views snapshot: dilewati - ' + VIEWS.reason + ' (halaman memakai /api/view seperti biasa)');
 copyRecursive(SRC_DIR, OUT_DIR);
 buildAppBundle();
+buildPremiumPrice();
 buildServiceWorker();
 
 /* Halaman post itu file statis manual (bukan template), jadi canonical+OG-nya

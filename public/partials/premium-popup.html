@@ -3,6 +3,8 @@
      Sumber tunggal: public/partials/premium-popup.html. Disuntik build.js (injectPremiumPopup) HANYA ke halaman post yang punya
      baris premium (class hz-dl-prem). Salinan teks ini ditanam di tool (HZ_PREM_POPUP) untuk live-preview — kalau file ini
      diubah, jalankan:  node sync-premium-popup.js   (aturan tiga-file).
+     Order Indonesia (QRIS) dicatat saat tombol WhatsApp/Telegram ditekan, lewat window.hzOrders (public/js/orders.js); di live-preview tool
+     objek itu tidak ada, jadi tidak ada yang tercatat. Order Global belum dicatat.
      Data kontak ada di objek CFG pada <script> di bawah. Teks popup benefit (dua bahasa: Indonesia & Global) ada di array TB (ikon di objek IC) pada <script> yang sama.
      ═══════════════════════════════════════════════ -->
 <style id="hz-pm-style">
@@ -160,6 +162,7 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
         <a id="hz-pm-wa" class="hz-pm-cb" style="background:#25D366" href="#" target="_blank" rel="noopener"><svg width="18" height="18" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a>
         <a id="hz-pm-tg" class="hz-pm-cb" style="background:#2AABEE" href="#" target="_blank" rel="noopener"><svg width="18" height="18" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Telegram</a>
       </div>
+      <div class="hz-od-note" id="hz-pm-note" role="status" hidden></div>
     </div>
   </div>
 </div>
@@ -229,7 +232,7 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     dl: '<path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/>',
     upd: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'
   };
-  var cur = { name: '', idr: 0, eur: 0, i: 0, trigger: null };
+  var cur = { name: '', idr: 0, eur: 0, i: 0, trigger: null, code: '' };
   var closeTimer = null, zoomTimer = null, benTimer = null;
   function el(id){ return document.getElementById(id); }
   function fmtIdr(n){ return 'Rp ' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -238,9 +241,15 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     var h = el('hz-hero-title'), t = h ? h.textContent.trim() : '';
     return (t ? t + ' \u2014 ' : '') + cur.name;
   }
+  /* Isi order untuk hzOrders. Slug diambil dari alamat halaman (/post/<slug>); di luar halaman post (live-preview tool) hasilnya null. */
+  function info(){
+    var m = /\/post\/([a-z0-9-]+?)(?:\.html)?\/?$/i.exec(location.pathname), h = el('hz-hero-title');
+    return m && window.hzOrders ? { k: 'p', slug: m[1].toLowerCase(), n: cur.name, ti: h ? h.textContent.trim() : '', p: cur.idr } : null;
+  }
+  function note(id){ if(window.hzOrders) window.hzOrders.note(el('hz-pm-note'), id, function(){ window.hzPremClose(); }); }
   function message(){
     var t = fullTitle(), u = location.href.split('#')[0];
-    if(cur.i === 0) return 'Halo admin Henz, saya mau beli script premium:\n' + t + '\nHarga: ' + fmtIdr(cur.idr) + ' (QRIS)\nLink: ' + u + '\n\nBerikut bukti pembayaran saya:';
+    if(cur.i === 0) return 'Halo admin Henz, saya mau beli script premium:\n' + t + (cur.code ? '\nKode order: ' + cur.code : '') + '\nHarga: ' + fmtIdr(cur.idr) + ' (QRIS)\nLink: ' + u + '\n\nBerikut bukti pembayaran saya:';
     return 'Hello admin, I want to buy the premium script:\n' + t + '\nPrice: ' + fmtEur(cur.eur) + ' (PayPal top-up via Eneba)\nLink: ' + u + '\n\nHere is my Eneba top-up link:';
   }
   function render(){
@@ -254,6 +263,9 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     el('hz-pm-lbl').textContent = T[i].lbl;
     el('hz-pm-cl').textContent = T[i].cl;
     el('hz-pm-subt').textContent = TB[i].sub;
+    var o = i === 0 ? info() : null;
+    cur.code = o ? window.hzOrders.codeFor(o) : '';
+    note(cur.code && window.hzOrders.has(cur.code) ? cur.code : '');
     var q = encodeURIComponent(message());
     el('hz-pm-wa').href = 'https://wa.me/' + CFG.wa + '?text=' + q;
     el('hz-pm-tg').href = 'https://t.me/' + CFG.tg + '?text=' + q;
@@ -331,6 +343,15 @@ html[data-theme="dark"] .hz-pm-zi{background:#F2C037;color:#3B2A00}
     closeTimer = setTimeout(function(){ ov.style.display = 'none'; }, 180);
     if(cur.trigger && cur.trigger.focus) try { cur.trigger.focus(); } catch(x){}
   };
+  /* Order dicatat saat tombol chat ditekan; tautannya sendiri tetap terbuka seperti biasa. */
+  [['wa', 'hz-pm-wa'], ['tg', 'hz-pm-tg']].forEach(function(x){
+    var a = el(x[1]); if(!a) return;
+    a.addEventListener('click', function(){
+      var o = cur.i === 0 && cur.code ? info() : null; if(!o) return;
+      window.hzOrders.commit(o, x[0], cur.code);
+      note(cur.code);
+    });
+  });
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     var z = el('hz-pm-zoom');

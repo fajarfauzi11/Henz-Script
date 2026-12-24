@@ -419,7 +419,29 @@
   "Yang kamu dapat di setiap script premium.": "What you get with every premium script.",
   "YouTube": "YouTube",
   "← Halaman Sebelumnya": "← Previous Page",
-  "← Kembali ke Beranda": "← Back to Home"
+  "← Kembali ke Beranda": "← Back to Home",
+  "Pesanan Saya": "My Orders",
+  "Order Script Premium dari browser ini. Simpan kode order-mu, karena riwayat ini hilang kalau data browser dihapus.": "Premium script orders from this browser. Keep your order code, because this history is lost if browser data is cleared.",
+  "Menunggu Verifikasi": "Awaiting Verification",
+  "Diproses": "In Progress",
+  "Selesai": "Completed",
+  "Dibatalkan": "Cancelled",
+  "Belum tercatat": "Not recorded",
+  "Kirim bukti pembayaran ke admin kalau belum.": "Send the payment proof to the admin if you haven't yet.",
+  "Pembayaran diterima, admin sedang menyiapkan script-mu.": "Payment received, the admin is preparing your script.",
+  "Script sudah dikirim admin lewat chat.": "The admin has sent the script via chat.",
+  "Order ini dibatalkan. Hubungi admin kalau ada pertanyaan.": "This order was cancelled. Contact the admin if you have questions.",
+  "Order belum tercatat otomatis. Kirim kode ini ke admin lewat chat.": "This order wasn't recorded automatically. Send this code to the admin via chat.",
+  "Belum ada pesanan": "No orders yet",
+  "Order Script Premium yang kamu kirim ke admin akan muncul di sini.": "Premium script orders you send to the admin will appear here.",
+  "Perbarui": "Refresh",
+  "Hapus": "Clear",
+  "Hapus riwayat pesanan di browser ini? Order di admin tidak ikut dibatalkan.": "Clear the order history in this browser? Orders with the admin won't be cancelled.",
+  "Memeriksa status…": "Checking status…",
+  "Gagal memeriksa status": "Couldn't check status",
+  "tersimpan di riwayat": "saved to history",
+  "Kode order": "Order code",
+  "Kembali": "Back"
  },
  "patterns": [
   [
@@ -565,6 +587,10 @@
   [
    "^([^—]+) — Henz MLBB$",
    "$1 — Henz MLBB"
+  ],
+  [
+   "^Terakhir dicek (\\d{2}\\.\\d{2})$",
+   "Last checked $1"
   ]
  ]
 }

@@ -5,7 +5,10 @@
 
    Alur: langkah 1 = benefit + form (Hero & Skin, Replace, 2 centang opsional) -> langkah 2 = ringkasan + cara bayar
    (QRIS untuk Indonesia, Eneba untuk Global) + tombol WhatsApp / Telegram berisi pesan pesanan yang sudah terisi.
-   Tidak ada yang disimpan (tanpa localStorage/cookie/server): isian hanya hidup selama halaman terbuka.
+   Isian form hanya hidup selama halaman terbuka. Begitu tombol WhatsApp/Telegram di langkah 2 ditekan (Indonesia), order dicatat lewat
+   window.hzOrders (orders.js): riwayat "Pesanan Saya" + server + bot Telegram admin. Order Global belum dicatat.
+   Tombol "Pesanan Saya" ada di baris di bawah pilihan wilayah (kedua langkah); tombol kembali di sana membuka lagi popup ini dengan isian utuh.
+   Harga idr di CFG.price juga dipakai server: build.js menyalinnya ke /js/premium-price.json, jadi cukup diubah di sini.
 
    Ubah harga / kontak / teks di bagian KONFIGURASI di bawah. Daftar benefit SAMA dengan popup benefit di
    public/partials/premium-popup.html (array TB): bila salah satu diubah, samakan yang lain. */
@@ -36,11 +39,11 @@
   /* Teks per bahasa: [0] Indonesia (IDR, QRIS), [1] Global (Inggris, EUR, Eneba). */
   var TX = [
     {
-      lang: 'id', ttl: 'Order Script Premium', ttl2: 'Pembayaran Order', ben: 'Benefit',
+      lang: 'id', ttl: 'Order Script Premium', ttl2: 'Pembayaran Order', ben: 'Benefit', ord: 'Pesanan Saya',
       it: [['pack', 'File Dibuat Sendiri dan Terkompres'], ['fx', 'Full Effect & Sound Kualitas Premium'], ['sfx', 'Perbaikan SFX Replay & Musuh'],
            ['bg', 'Share Background / Splash Art'], ['head', 'Head Icon / Icon Hero'], ['lang', 'Voice Hero Mendukung Semua Bahasa'],
            ['dl', 'File Langsung (Download Tanpa Iklan)'], ['upd', 'Akses Update Terbaru']],
-      hero: 'Hero & Skin', heroPh: 'Contoh: Fanny Aspirant',
+      hero: 'Hero & Skin', heroPh: 'Contoh: Fanny Aspirant', code: 'Kode order',
       rep: 'Replace / Skin yang diubah', repPh: 'Contoh: Starlight',
       orig: 'Nama & kategori skin menyesuaikan skin asli', origSub: 'Opsional',
       fix: 'Fix Tambahan, seperti fix size dll', fixSub: 'Ceklis jika skin butuh perbaikan tambahan, wajib diskusikan dengan admin sebelum pembayaran',
@@ -56,7 +59,7 @@
       close: 'Tutup', zoomLbl: 'Perbesar kode QRIS'
     },
     {
-      lang: 'en', ttl: 'Premium Script Order', ttl2: 'Order Payment', ben: 'Benefits',
+      lang: 'en', ttl: 'Premium Script Order', ttl2: 'Order Payment', ben: 'Benefits', ord: 'My Orders',
       it: [['pack', 'Self-Made & Compressed Files'], ['fx', 'Full Effect & Sound Premium Quality'], ['sfx', 'Fix SFX Replay & Enemy'],
            ['bg', 'Share Background / Splash Art'], ['head', 'Head Icon / Icon Hero'], ['lang', 'Voice Hero Support All Languages'],
            ['dl', 'Direct File (No ads Download)'], ['upd', 'Get Access to the Latest Updates']],
@@ -86,10 +89,11 @@
   var SVG_FLAG = '<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="13" rx="2.5" fill="#fff" stroke="#c9c9c9"/><path d="M3 .5h14A2.5 2.5 0 0 1 19.5 3v4h-19V3A2.5 2.5 0 0 1 3 .5z" fill="#E70011"/></svg>';
   var SVG_GLOBE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></svg>';
   var SVG_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  var SVG_BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>';
   var SVG_ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>';
 
   /* ===================== STATE ===================== */
-  var st = { i: 0, hero: '', rep: '', orig: false, fix: false, step: 1 };
+  var st = { i: 0, hero: '', rep: '', orig: false, fix: false, step: 1, code: '' };
   var built = false, ov = null, lastFocus = null, E = {};
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -109,15 +113,17 @@
   }
   function ready(){ return !!(clean(st.hero) && clean(st.rep)); }
 
+  /* Isi order untuk hzOrders (hanya Indonesia/QRIS). */
+  function info(){ return { k: 'c', h: clean(st.hero), r: clean(st.rep), o: st.orig ? 1 : 0, f: st.fix ? 1 : 0, p: amount('idr') }; }
   function message(){
     var t = TX[st.i];
-    var lines = [t.msgHead,
+    var lines = [t.msgHead].concat(st.code ? ['• ' + t.code + ': ' + st.code] : [], [
       '• ' + t.hero + ': ' + clean(st.hero),
       '• ' + t.rep + ': ' + clean(st.rep),
       '• ' + t.sOrig + ': ' + (st.orig ? t.yes : t.no),
       '• ' + t.sFix + ': ' + (st.fix ? t.yes : t.no),
       '• ' + t.total + ': ' + totalText() + ' (' + t.msgPay + ')',
-      '', t.msgEnd];
+      '', t.msgEnd]);
     return lines.join('\n');
   }
   function waUrl(text){ return 'https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent(text); }
@@ -144,9 +150,14 @@
             '<button type="button" class="hz-po-sb" data-i="0" aria-pressed="true">' + SVG_FLAG + 'Indonesia - IDR</button>' +
             '<button type="button" class="hz-po-sb" data-i="1" aria-pressed="false">' + SVG_GLOBE + 'Global - €</button>' +
           '</div>' +
+          /* Baris bersama: kiri = judul Benefit (langkah 1) atau Ubah pesanan (langkah 2), kanan = Pesanan Saya */
+          '<div class="hz-po-bar">' +
+            '<div class="hz-po-sec" id="hz-po-ben"></div>' +
+            '<button type="button" class="hz-po-back" id="hz-po-back" hidden>' + SVG_BACK + '<span id="hz-po-back-t"></span></button>' +
+            '<button type="button" class="hz-po-ord" id="hz-po-ord" aria-haspopup="dialog">' + SVG_BAG + '<span id="hz-po-ord-t"></span><span class="hz-fm-item-count" id="hz-po-ord-n" hidden>0</span></button>' +
+          '</div>' +
           /* Langkah 1 */
           '<div id="hz-po-s1">' +
-            '<div class="hz-po-sec" id="hz-po-ben"></div>' +
             '<div id="hz-po-list"></div>' +
             '<hr class="hz-po-hr">' +
             '<label class="hz-po-lbl" for="hz-po-hero" id="hz-po-l1"></label>' +
@@ -160,7 +171,6 @@
           '</div>' +
           /* Langkah 2 */
           '<div id="hz-po-s2" hidden>' +
-            '<button type="button" class="hz-po-back" id="hz-po-back">' + SVG_BACK + '<span id="hz-po-back-t"></span></button>' +
             '<div class="hz-po-sum" id="hz-po-sum"></div>' +
             '<div class="hz-po-sec" id="hz-po-pay"></div>' +
             '<div class="hz-po-p0" id="hz-po-p0">' +
@@ -177,6 +187,7 @@
               '<a class="hz-po-cb hz-po-wa" id="hz-po-wa" href="#" target="_blank" rel="noopener">' + SVG_WA + 'WhatsApp</a>' +
               '<a class="hz-po-cb hz-po-tg" id="hz-po-tg" href="#" target="_blank" rel="noopener">' + SVG_TG + 'Telegram</a>' +
             '</div>' +
+            '<div class="hz-od-note" id="hz-po-note" role="status" hidden></div>' +
             '<p class="hz-po-unsure" id="hz-po-unsure"></p>' +
             '<div class="hz-po-msg" id="hz-po-msg" translate="no"></div>' + /* pesan yang benar-benar terkirim ke admin: tidak diterjemahkan */
           '</div>' +
@@ -195,7 +206,7 @@
     document.body.appendChild(ov);
 
     ['ttl', 'close', 'scroll', 's1', 's2', 'ben', 'list', 'l1', 'l2', 'hero', 'rep', 'orig', 'fix', 'orig-t', 'orig-s', 'orig-a', 'fix-t', 'fix-s', 'fix-a',
-     'back', 'back-t', 'sum', 'pay', 'p0', 'p1', 'qrb', 'qr', 'zi', 'qrfail', 'qcap', 'st0', 'st1', 'cl', 'wa', 'tg', 'unsure', 'msg',
+     'back', 'back-t', 'ord', 'ord-t', 'sum', 'pay', 'p0', 'p1', 'qrb', 'qr', 'zi', 'qrfail', 'qcap', 'st0', 'st1', 'cl', 'wa', 'tg', 'note', 'unsure', 'msg',
      'foot', 'disc', 'dwa', 'dtg', 'tl', 'tv', 'off', 'was', 'go', 'go-t', 'th', 'zoom', 'qr2', 'zhint'].forEach(function(k){ E[k] = document.getElementById('hz-po-' + k); });
 
     /* --- Peristiwa --- */
@@ -219,6 +230,15 @@
       st.step = 2; render(); E.scroll.scrollTop = 0; E.back.focus();
     });
     E.back.addEventListener('click', function(){ st.step = 1; render(); E.scroll.scrollTop = 0; E.hero.focus(); });
+    /* Order dicatat saat tombol chat ditekan; tautannya sendiri tetap terbuka seperti biasa. */
+    [['wa', E.wa], ['tg', E.tg]].forEach(function(x){
+      x[1].addEventListener('click', function(){
+        if(st.i !== 0 || !st.code) return;
+        window.hzOrders.commit(info(), x[0], st.code);
+        window.hzOrders.note(E.note, st.code, openOrders);
+      });
+    });
+    E.ord.addEventListener('click', openOrders);
     E.qr.addEventListener('error', function(){ E.qr.style.display = 'none'; E.zi.style.display = 'none'; E.qrfail.style.display = 'block'; E.qrb.disabled = true; });
     E.qrb.addEventListener('click', function(){ if(E.qrb.disabled) return; E.qr2.src = CFG.qris; E.zoom.hidden = false; });
     E.zoom.addEventListener('click', function(){ E.zoom.hidden = true; E.qrb.focus(); });
@@ -250,6 +270,9 @@
     Array.prototype.forEach.call(ov.querySelectorAll('.hz-po-sb'), function(b){ b.setAttribute('aria-pressed', Number(b.getAttribute('data-i')) === i ? 'true' : 'false'); });
     /* langkah 1 */
     E.ben.textContent = t.ben;
+    E.ord.hidden = !window.hzOrders;
+    E['ord-t'].textContent = t.ord;
+    if(window.hzOrders) window.hzOrders.badge();
     E.list.innerHTML = t.it.map(function(x){
       return '<div class="hz-po-li"><span class="hz-po-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[x[0]] || IC.fx) + '</svg></span><span class="hz-po-t">' + esc(x[1]) + '</span></div>';
     }).join('');
@@ -261,14 +284,16 @@
     E.tl.textContent = t.total;
     E['go-t'].textContent = t.next;
     renderPrice();
-    E.s1.hidden = st.step !== 1;
+    E.s1.hidden = E.ben.hidden = st.step !== 1;
     E.foot.hidden = st.step !== 1;
-    E.s2.hidden = st.step !== 2;
+    E.s2.hidden = E.back.hidden = st.step !== 2;
     if(st.step === 2){
+      st.code = i === 0 && window.hzOrders ? window.hzOrders.codeFor(info()) : '';
+      window.hzOrders && window.hzOrders.note(E.note, st.code && window.hzOrders.has(st.code) ? st.code : '', openOrders);
       var tot = totalText(), pr = promo(), rows = [[t.hero, clean(st.hero)], [t.rep, clean(st.rep)], [t.sOrig, st.orig ? t.yes : t.no], [t.sFix, st.fix ? t.yes : t.no]];
       E['back-t'].textContent = t.back;
       /* Isian pembeli (nama hero/skin) tidak pernah diterjemahkan (translate="no"); label barisnya boleh. */
-      E.sum.innerHTML = rows.map(function(r, k){ return '<div><span>' + esc(r[0]) + '</span><span' + (k < 2 ? ' translate="no"' : '') + '>' + esc(r[1]) + '</span></div>'; }).join('') +
+      E.sum.innerHTML = (st.code ? '<div><span>' + esc(t.code) + '</span><span translate="no">' + esc(st.code) + '</span></div>' : '') + rows.map(function(r, k){ return '<div><span>' + esc(r[0]) + '</span><span' + (k < 2 ? ' translate="no"' : '') + '>' + esc(r[1]) + '</span></div>'; }).join('') +
         '<div class="hz-po-sumt"><span>' + esc(t.total) + '</span><span>' + (pr ? '<s class="hz-po-was" aria-hidden="true">' + esc(pr.was) + '</s><i class="hz-po-off" aria-hidden="true">' + esc(pr.off) + '</i>' : '') + esc(tot) + '</span></div>';
       E.pay.textContent = t.pay;
       var steps = t.steps(esc(tot)).map(function(s, k){ return '<p class="hz-po-st"><span class="hz-po-n">' + (k + 1) + '</span><span>' + s + '</span></p>'; });
@@ -308,6 +333,12 @@
     document.documentElement.classList.remove('hz-fm-lock');
     if(lastFocus && lastFocus.focus && lastFocus.offsetParent !== null) lastFocus.focus();
   }
+  /* Pindah ke Pesanan Saya. Isian dan langkah tetap tersimpan, jadi tombol kembali di sana melanjutkan popup ini. */
+  function openOrders(){
+    var from = lastFocus;
+    close();
+    window.hzOrders.open(from, function(){ open(from); });
+  }
   function onKey(e){
     if(!ov || !ov.classList.contains('open')) return;
     var k = e.key || '';
@@ -331,6 +362,7 @@
     Array.prototype.forEach.call(btns, function(b){ b.addEventListener('click', function(){ open(b); }); });
   }
   window.hzOrderOpen = function(){ open(null); };
+  window.hzOrderContact = { wa: CFG.wa, tg: CFG.tg, svgWa: SVG_WA, svgTg: SVG_TG }; // dipakai orders.js (tombol tanya admin)
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
