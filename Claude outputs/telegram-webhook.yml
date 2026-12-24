@@ -1,0 +1,35 @@
+# Memasang webhook bot Telegram untuk tombol status order Script Premium (Diproses / Selesai / Dibatalkan).
+# Cukup dijalankan SEKALI (mode: pasang) setelah variabel di Cloudflare Pages diisi dan deploy selesai. Panduan: docs/order-premium.md
+name: Webhook order Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'pasang = aktifkan tombol status, cek = lihat keadaan, lepas = matikan'
+        type: choice
+        options: ['pasang', 'cek', 'lepas']
+        default: 'pasang'
+      ganti:
+        description: 'Ganti walau bot sudah memakai webhook lain'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  webhook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Atur webhook
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          MODE: ${{ github.event.inputs.mode }}
+          FORCE: ${{ github.event.inputs.ganti == 'true' && '1' || '' }}
+        run: node scripts/telegram-webhook.js
