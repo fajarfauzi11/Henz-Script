@@ -18,8 +18,9 @@
     tg: 'ffguilo',                  // username Telegram admin
     eneba: 'https://www.eneba.com/paypal-instant-top-up-1-eur-global',
     qris: '/img/qris-henz-shop.png',
-    /* Harga dalam satuan terkecil: IDR rupiah, EUR sen. base = harga dasar, add = tambahan per centang. */
-    price: { idr: { base: 15000, add: 5000 }, eur: { base: 150, add: 50 } },
+    /* Harga dalam satuan terkecil: IDR rupiah, EUR sen. base = harga dasar, add = tambahan per centang.
+       was = harga normal sebelum diskon (opsional): bila ada dan lebih besar dari base, harga coret + label persen tampil. Hapus was = diskon berakhir. */
+    price: { idr: { base: 10000, was: 15000, add: 5000 }, eur: { base: 150, add: 50 } },
     maxLen: 60                      // batas karakter kolom Hero & Skin dan Replace
   };
   var IC = {
@@ -99,6 +100,13 @@
   function fmtEur(c){ return '€' + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2)); }
   function fmtAdd(i){ return '+' + (i === 0 ? fmtIdr(CFG.price.idr.add) : fmtEur(CFG.price.eur.add)); }
   function totalText(){ return st.i === 0 ? fmtIdr(amount('idr')) : fmtEur(amount('eur')); }
+  /* Diskon mata uang yang sedang dipilih: {was: total sebelum diskon, off: label persen}, atau null. Persen dihitung dari total (termasuk centang). */
+  function promo(){
+    var cur = st.i === 0 ? 'idr' : 'eur', p = CFG.price[cur];
+    if(!p.was || p.was <= p.base) return null;
+    var full = p.was + p.add * adds();
+    return { was: st.i === 0 ? fmtIdr(full) : fmtEur(full), off: '-' + Math.round((p.was - p.base) / full * 100) + '%' };
+  }
   function ready(){ return !!(clean(st.hero) && clean(st.rep)); }
 
   function message(){
@@ -178,7 +186,8 @@
           '<p class="hz-po-disc"><span id="hz-po-disc"></span>' +
             '<a class="hz-po-mini hz-po-wa" id="hz-po-dwa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp admin">' + SVG_WA + '</a>' +
             '<a class="hz-po-mini hz-po-tg" id="hz-po-dtg" href="#" target="_blank" rel="noopener" aria-label="Telegram admin">' + SVG_TG + '</a></p>' +
-          '<div class="hz-po-tot"><span class="hz-po-tl" id="hz-po-tl"></span><span class="hz-po-tv" id="hz-po-tv"></span></div>' +
+          '<div class="hz-po-tot"><span class="hz-po-tr"><span class="hz-po-tl" id="hz-po-tl"></span><i class="hz-po-off" id="hz-po-off" aria-hidden="true" hidden></i></span>' +
+            '<s class="hz-po-was" id="hz-po-was" aria-hidden="true" hidden></s><span class="hz-po-tv" id="hz-po-tv"></span></div>' +
           '<button type="button" class="hz-po-go" id="hz-po-go" aria-disabled="true"><span id="hz-po-go-t"></span>' + SVG_NEXT + '</button>' +
         '</div>' +
       '</div>' +
@@ -187,7 +196,7 @@
 
     ['ttl', 'close', 'scroll', 's1', 's2', 'ben', 'list', 'l1', 'l2', 'hero', 'rep', 'orig', 'fix', 'orig-t', 'orig-s', 'orig-a', 'fix-t', 'fix-s', 'fix-a',
      'back', 'back-t', 'sum', 'pay', 'p0', 'p1', 'qrb', 'qr', 'zi', 'qrfail', 'qcap', 'st0', 'st1', 'cl', 'wa', 'tg', 'unsure', 'msg',
-     'foot', 'disc', 'dwa', 'dtg', 'tl', 'tv', 'go', 'go-t', 'th', 'zoom', 'qr2', 'zhint'].forEach(function(k){ E[k] = document.getElementById('hz-po-' + k); });
+     'foot', 'disc', 'dwa', 'dtg', 'tl', 'tv', 'off', 'was', 'go', 'go-t', 'th', 'zoom', 'qr2', 'zhint'].forEach(function(k){ E[k] = document.getElementById('hz-po-' + k); });
 
     /* --- Peristiwa --- */
     E.close.addEventListener('click', close);
@@ -223,6 +232,9 @@
     E.orig.classList.toggle('on', st.orig); E.orig.setAttribute('aria-checked', st.orig ? 'true' : 'false');
     E.fix.classList.toggle('on', st.fix); E.fix.setAttribute('aria-checked', st.fix ? 'true' : 'false');
     E.tv.textContent = totalText();
+    var pr = promo();
+    E.off.hidden = E.was.hidden = !pr;
+    if(pr){ E.off.textContent = pr.off; E.was.textContent = pr.was; }
     E.go.classList.toggle('off', !ok);
     E.go.setAttribute('aria-disabled', ok ? 'false' : 'true');
     E.go.title = ok ? '' : t.need;
@@ -253,11 +265,11 @@
     E.foot.hidden = st.step !== 1;
     E.s2.hidden = st.step !== 2;
     if(st.step === 2){
-      var tot = totalText(), rows = [[t.hero, clean(st.hero)], [t.rep, clean(st.rep)], [t.sOrig, st.orig ? t.yes : t.no], [t.sFix, st.fix ? t.yes : t.no]];
+      var tot = totalText(), pr = promo(), rows = [[t.hero, clean(st.hero)], [t.rep, clean(st.rep)], [t.sOrig, st.orig ? t.yes : t.no], [t.sFix, st.fix ? t.yes : t.no]];
       E['back-t'].textContent = t.back;
       /* Isian pembeli (nama hero/skin) tidak pernah diterjemahkan (translate="no"); label barisnya boleh. */
       E.sum.innerHTML = rows.map(function(r, k){ return '<div><span>' + esc(r[0]) + '</span><span' + (k < 2 ? ' translate="no"' : '') + '>' + esc(r[1]) + '</span></div>'; }).join('') +
-        '<div class="hz-po-sumt"><span>' + esc(t.total) + '</span><span>' + esc(tot) + '</span></div>';
+        '<div class="hz-po-sumt"><span>' + esc(t.total) + '</span><span>' + (pr ? '<s class="hz-po-was" aria-hidden="true">' + esc(pr.was) + '</s><i class="hz-po-off" aria-hidden="true">' + esc(pr.off) + '</i>' : '') + esc(tot) + '</span></div>';
       E.pay.textContent = t.pay;
       var steps = t.steps(esc(tot)).map(function(s, k){ return '<p class="hz-po-st"><span class="hz-po-n">' + (k + 1) + '</span><span>' + s + '</span></p>'; });
       if(i === 0){

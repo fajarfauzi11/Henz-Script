@@ -1604,6 +1604,12 @@ html[data-theme="dark"] .hz-fm-nt-st[data-st="bad"]{background:rgba(239,68,68,.1
 .hz-po-tot{display:flex;flex-direction:column;line-height:1.1}
 .hz-po-tl{font-size:11.5px;font-weight:700;color:#888}
 .hz-po-tv{font-size:19px;font-weight:800;color:#111;white-space:nowrap}
+/* Diskon: harga coret + label persen (tampil bila CFG.price.*.was diisi di premium-order.js) */
+.hz-po-tr{display:flex;align-items:center;gap:6px}
+.hz-po-off{display:inline-block;flex:none;padding:2px 6px;border-radius:6px;background:#e53232;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;line-height:1.25;white-space:nowrap}
+.hz-po-was{font-size:12px;font-weight:600;color:#8a8a8a;text-decoration:line-through;text-decoration-color:#e53232;text-decoration-thickness:1.5px;white-space:nowrap}
+.hz-po-tot .hz-po-was{margin:3px 0 2px}
+.hz-po-sumt .hz-po-off{margin:0 8px 0 6px;vertical-align:1px}
 .hz-po-go{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 12px;border-radius:12px;background:#F2C037;border:2px solid #B8860B;font:800 13.5px 'Manrope',sans-serif;color:#3B2A00;cursor:pointer;transition:transform .15s,opacity .15s}
 .hz-po-go svg{width:14px;height:14px;flex:none}
 .hz-po-go:hover{transform:translateY(-1px)}
@@ -1657,6 +1663,7 @@ html[data-theme="dark"] .hz-po-th{background:var(--hz-ctl);box-shadow:0 1px 3px 
 html[data-theme="dark"] .hz-po-sec,html[data-theme="dark"] .hz-po-qcap b{color:#F2C037}
 html[data-theme="dark"] .hz-po-ic{background:rgba(242,192,55,.14);color:#F2C037}
 html[data-theme="dark"] .hz-po-t,html[data-theme="dark"] .hz-po-lbl,html[data-theme="dark"] .hz-po-ct,html[data-theme="dark"] .hz-po-tv,html[data-theme="dark"] .hz-po-cl,html[data-theme="dark"] .hz-po-st b,html[data-theme="dark"] .hz-po-zoom-card b{color:var(--hz-text)}
+html[data-theme="dark"] .hz-po-was{color:var(--hz-text-3)}
 html[data-theme="dark"] .hz-po-hr{border-color:var(--hz-line-2)}
 html[data-theme="dark"] .hz-po-in{background:var(--hz-surface-2,#232326);border-color:var(--hz-line-2);color:var(--hz-text)}
 html[data-theme="dark"] .hz-po-in:focus{background:var(--hz-surface-2,#232326)}
